@@ -11,7 +11,7 @@ require (
 	github.com/AdamShannag/urlq/adapters/urlqhuma v0.0.0-00010101000000-000000000000
 	github.com/AdamShannag/urlq/adapters/urlqjet v0.0.0
 	github.com/danielgtaylor/huma/v2 v2.41.0
-	github.com/doug-martin/goqu/v9 v9.19.0
+	github.com/doug-martin/goqu/v9 v9.27.0
 	github.com/gin-gonic/gin v1.12.0
 	github.com/go-chi/chi/v5 v5.5.0
 	github.com/go-jet/jet/v2 v2.16.1

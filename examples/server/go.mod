@@ -14,7 +14,7 @@ require (
 	github.com/AdamShannag/urlq/adapters/urlqbob v0.0.0
 	github.com/AdamShannag/urlq/adapters/urlqgoqu v0.0.0
 	github.com/AdamShannag/urlq/adapters/urlqjet v0.0.0
-	github.com/doug-martin/goqu/v9 v9.19.0
+	github.com/doug-martin/goqu/v9 v9.27.0
 	github.com/go-jet/jet/v2 v2.16.1
 	github.com/jackc/pgx/v5 v5.13.0
 	github.com/stephenafamo/bob v0.51.0
