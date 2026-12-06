@@ -21,6 +21,7 @@ export interface PostsResponse {
   filter: ServerNode | null
   canonical: string
   next?: string | undefined
+  prev?: string | undefined
   ms: number
 }
 

@@ -11,8 +11,8 @@
 //	prepare(adapter, rawQuery) is GET /api/{adapter}/posts without running
 //	the statements: {"ok": {...response, "columns": [...]}} or
 //	{"error": {...}, "status": 400}.
-//	next(rawQuery, rowCount, lastRowJSON) is the cursor for the next page,
-//	or "" when there is none.
+//	finish(adapter, rawQuery, rowsJSON) trims and orders the rows prepare's
+//	statement returned and adds the cursors: {"rows", "next", "prev"}.
 package main
 
 import (
@@ -27,7 +27,7 @@ func main() {
 	js.Global().Set("urlq", js.ValueOf(map[string]any{
 		"schema":  js.FuncOf(jsSchema),
 		"prepare": js.FuncOf(jsPrepare),
-		"next":    js.FuncOf(jsNext),
+		"finish":  js.FuncOf(jsFinish),
 	}))
 	select {}
 }
@@ -53,23 +53,16 @@ func jsPrepare(_ js.Value, args []js.Value) any {
 	}{p.resp, p.columns}})
 }
 
-func jsNext(_ js.Value, args []js.Value) any {
+func jsFinish(_ js.Value, args []js.Value) any {
 	if len(args) != 3 {
-		return ""
+		return marshal(map[string]any{})
 	}
-	q, err := schema.Parse(args[0].String())
-	var last map[string]any
-	if err != nil || json.Unmarshal([]byte(args[2].String()), &last) != nil {
-		return ""
+	p, err := prepare(context.Background(), args[0].String(), args[1].String())
+	if err != nil || json.Unmarshal([]byte(args[2].String()), &p.resp.Rows) != nil {
+		return marshal(map[string]any{})
 	}
-	if len(q.Select) == 0 {
-		q.Select = defaultSelect
-	}
-	keys := selectSortColumns(q)
-	if q.Limit == 0 || args[1].Int() != q.Limit {
-		return ""
-	}
-	return nextCursor(q, keys, last)
+	p.finish()
+	return marshal(map[string]any{"rows": p.resp.Rows, "next": p.resp.Next, "prev": p.resp.Prev})
 }
 
 func marshal(v any) string {

@@ -13,7 +13,10 @@ type Query struct {
 	Limit  int   // 0 means no limit
 	Offset int
 
-	After []any // sort values from the cursor; see [WithCursor]
+	After  []any // sort values from the cursor; see [WithCursor]
+	Before bool  // the page ends before After, and Sort is reversed
+
+	reversed bool
 }
 
 // Ref names a field and the column behind it. A field declared with

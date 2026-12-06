@@ -29,7 +29,7 @@ function Summary({ pg }: { pg: Playground }) {
     <p className="text-[13px] text-muted-foreground tabular-nums">
       <span className="text-foreground">
         {pg.urlq.query.cursor
-          ? `${formatCount(result.total)} posts from the cursor on`
+          ? 'Paging by cursor'
           : filtered
             ? `${formatCount(result.total)} posts match`
             : `All ${formatCount(result.total)} posts`}
@@ -73,7 +73,7 @@ export function App() {
                       {pg.loading ? (
                         <Spinner className="size-3 text-faint" />
                       ) : (
-                        result && <span className="text-xs font-normal text-faint tabular-nums">{formatCount(result.total)}</span>
+                        result && !pg.urlq.query.cursor && <span className="text-xs font-normal text-faint tabular-nums">{formatCount(result.total)}</span>
                       )}
                     </TabsTrigger>
                     <TabsTrigger value="sql" className={tabClass}>

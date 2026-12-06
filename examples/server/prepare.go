@@ -21,6 +21,7 @@ type postsResponse struct {
 	Filter    any              `json:"filter"`
 	Canonical string           `json:"canonical"`
 	Next      string           `json:"next,omitempty"`
+	Prev      string           `json:"prev,omitempty"`
 	Millis    float64          `json:"ms"`
 }
 
@@ -46,6 +47,7 @@ type prepared struct {
 	q       *urlq.Query
 	columns []string
 	sortBy  []string
+	limit   int
 }
 
 // prepare parses a query string and renders its page and count statements.
@@ -72,6 +74,10 @@ func prepare(ctx context.Context, adapter, rawQuery string) (*prepared, error) {
 	}
 	p.q = q
 	p.sortBy = selectSortColumns(q)
+	p.limit = q.Limit
+	if q.Limit > 0 {
+		q.Limit++
+	}
 	if p.resp.Page, p.resp.Count, err = render(ctx, q); err != nil {
 		return nil, err
 	}
@@ -112,12 +118,30 @@ func columnName(r urlq.Ref) string {
 	return strings.TrimPrefix(r.Column, "p.")
 }
 
-// finish sets the cursor for the next page from a full page's last row, and
-// drops the hidden sort columns.
+// finish trims the extra row fetched to learn whether there is another
+// page, puts a backward page back in order, sets the cursors and drops the
+// hidden sort columns.
 func (p *prepared) finish() {
 	rows := p.resp.Rows
-	if p.q.Limit > 0 && len(rows) == p.q.Limit {
-		p.resp.Next = nextCursor(p.q, p.sortBy, rows[len(rows)-1])
+	more := p.limit > 0 && len(rows) > p.limit
+	if more {
+		rows = rows[:p.limit]
+	}
+	if p.q.Before {
+		slices.Reverse(rows)
+	}
+	if len(rows) > 0 {
+		first, last := rows[0], rows[len(rows)-1]
+		hasNext, hasPrev := more, p.q.After != nil || p.q.Offset > 0
+		if p.q.Before {
+			hasNext, hasPrev = true, more
+		}
+		if hasNext {
+			p.resp.Next = p.cursor(last, false)
+		}
+		if hasPrev {
+			p.resp.Prev = p.cursor(first, true)
+		}
 	}
 	for _, row := range rows {
 		for k := range row {
@@ -126,12 +150,13 @@ func (p *prepared) finish() {
 			}
 		}
 	}
+	p.resp.Rows = rows
 }
 
-func nextCursor(q *urlq.Query, keys []string, last map[string]any) string {
-	values := make([]any, len(keys))
-	for i, k := range keys {
-		v := last[k]
+func (p *prepared) cursor(row map[string]any, before bool) string {
+	values := make([]any, len(p.sortBy))
+	for i, k := range p.sortBy {
+		v := row[k]
 		if f, ok := v.(float64); ok && f == math.Trunc(f) {
 			v = int64(f)
 		}
@@ -140,7 +165,10 @@ func nextCursor(q *urlq.Query, keys []string, last map[string]any) string {
 		}
 		values[i] = v
 	}
-	return q.Cursor(values...)
+	if before {
+		return p.q.CursorBefore(values...)
+	}
+	return p.q.Cursor(values...)
 }
 
 func nodeJSON(n urlq.Node) any {

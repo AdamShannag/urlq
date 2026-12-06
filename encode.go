@@ -41,7 +41,7 @@ func (s *Schema) Encode(q *Query) string {
 		s.encodeNode(&b, n, true)
 	}
 	item := list(s.keys.Sort)
-	for _, o := range q.Sort {
+	for _, o := range q.requestedSort() {
 		if o.Field == "" {
 			continue
 		}
@@ -75,7 +75,7 @@ func (s *Schema) Encode(q *Query) string {
 		sep()
 		b.WriteString(s.keys.Cursor)
 		b.WriteByte('=')
-		b.WriteString(q.Cursor(q.After...))
+		b.WriteString(encodeCursor(q.requestedSort(), q.Before, q.After))
 	}
 	return b.String()
 }

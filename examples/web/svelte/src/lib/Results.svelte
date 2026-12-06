@@ -90,7 +90,7 @@
 			{#if !result}
 				Loading posts…
 			{:else if total && cursor}
-				<span class="text-foreground">{formatCount(result.rows.length)}</span> posts after the cursor, {formatCount(total)} from here
+				<span class="text-foreground">{formatCount(result.rows.length)}</span> posts on this keyset page
 			{:else if total}
 				<span class="text-foreground">{formatCount(first)}–{formatCount(last)}</span> of {formatCount(total)} posts
 			{:else}
@@ -235,6 +235,9 @@
 				<span class="text-muted-foreground mr-2 text-[13px]">Keyset page</span>
 				<Button variant="outline" size="icon-sm" onclick={() => pg.store.update({ cursor: undefined })} aria-label="First page">
 					<ChevronsLeftIcon />
+				</Button>
+				<Button variant="outline" size="icon-sm" disabled={!result?.prev} onclick={() => pg.store.update({ cursor: result?.prev })} aria-label="Previous page">
+					<ChevronLeftIcon />
 				</Button>
 				<Button variant="outline" size="icon-sm" disabled={!result?.next} onclick={nextCursor} aria-label="Next page">
 					<ChevronRightIcon />

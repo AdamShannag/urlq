@@ -208,3 +208,41 @@ func TestCursorInSchemaJSON(t *testing.T) {
 		t.Errorf("JSON has a cursor key without WithCursor: %s", b)
 	}
 }
+
+func TestCursorBefore(t *testing.T) {
+	q, err := posts.Parse("sort=views")
+	if err != nil {
+		t.Fatal(err)
+	}
+	back, err := posts.Parse("sort=views&cursor=" + q.CursorBefore(int64(42), 7))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !back.Before {
+		t.Fatal("Before is not set")
+	}
+	if got := sqlOf(back.Filter); got != "(views lte 42 AND (views lt 42 OR (views eq 42 AND p.id gt 7)))" {
+		t.Errorf("filter = %s", got)
+	}
+	if back.Sort[0].Desc != true || back.Sort[1].Desc != false {
+		t.Errorf("sort is not reversed: %+v", back.Sort)
+	}
+
+	link := posts.Encode(back)
+	if !strings.HasPrefix(link, "sort=views&limit=20&cursor=") {
+		t.Errorf("Encode writes the reversed sort: %s", link)
+	}
+	if again, err := posts.Parse(link); err != nil || !again.Before {
+		t.Errorf("Parse(Encode(back)) = %v, %v", again, err)
+	}
+
+	next := *back
+	next.After, next.Before = []any{int64(50), 9}, false
+	fwd, err := posts.Parse(posts.Encode(&next))
+	if err != nil || fwd.Before || fwd.Sort[0].Desc {
+		t.Errorf("forward from a backward page: %+v, %v", fwd, err)
+	}
+	if got := sqlOf(fwd.Filter); got != "(views gte 50 AND (views gt 50 OR (views eq 50 AND p.id lt 9)))" {
+		t.Errorf("filter = %s", got)
+	}
+}
