@@ -53,5 +53,8 @@ for m in $adapters; do
 	git tag "$m/$version"
 done
 
+# GitHub ignores tag pushes with more than three tags, so the v* tag that
+# starts the release workflow goes on its own, after the adapters.
 echo "Tagged $version. Push with:"
-echo "  git push origin HEAD $version $(for m in $adapters; do printf '%s/%s ' "$m" "$version"; done)"
+echo "  git push origin HEAD $(for m in $adapters; do printf '%s/%s ' "$m" "$version"; done)"
+echo "  git push origin $version"
