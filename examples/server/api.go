@@ -18,8 +18,19 @@ type api struct {
 }
 
 func (a *api) routes(mux *http.ServeMux) {
+	mux.HandleFunc("GET /healthz", a.health)
 	mux.HandleFunc("GET /api/schema", a.schema)
 	mux.HandleFunc("GET /api/{adapter}/posts", a.posts)
+}
+
+func (a *api) health(w http.ResponseWriter, r *http.Request) {
+	ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
+	defer cancel()
+	if err := a.db.PingContext(ctx); err != nil {
+		http.Error(w, "database unavailable", http.StatusServiceUnavailable)
+		return
+	}
+	w.WriteHeader(http.StatusOK)
 }
 
 func (a *api) schema(w http.ResponseWriter, _ *http.Request) {

@@ -9,6 +9,8 @@ updates:
       - /examples/server
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     groups:
       go:
         patterns: ["*"]
@@ -19,6 +21,8 @@ updates:
     directory: /js
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     groups:
       npm-dev:
         dependency-type: development
@@ -31,6 +35,8 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     groups:
       actions:
         patterns: ["*"]
@@ -41,6 +47,8 @@ updates:
     directory: /examples
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     ignore:
       # Stay on the Node LTS line; move to the next one by hand.
       - dependency-name: node
