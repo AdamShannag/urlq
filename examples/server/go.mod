@@ -10,7 +10,7 @@ replace (
 )
 
 require (
-	github.com/AdamShannag/urlq v0.1.0
+	github.com/AdamShannag/urlq v0.1.1
 	github.com/AdamShannag/urlq/adapters/urlqbob v0.0.0
 	github.com/AdamShannag/urlq/adapters/urlqgoqu v0.0.0
 	github.com/AdamShannag/urlq/adapters/urlqjet v0.0.0

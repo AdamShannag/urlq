@@ -1,6 +1,6 @@
 {
   "name": "@adamshannag/urlq-angular",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Angular signals for a urlq query kept in the address bar.",
   "license": "MIT",
   "author": "Adam Shannag",
