@@ -1,6 +1,6 @@
 {
   "name": "@adamshannag/urlq-vue",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Vue composable for a urlq query kept in the address bar.",
   "license": "MIT",
   "author": "Adam Shannag",
