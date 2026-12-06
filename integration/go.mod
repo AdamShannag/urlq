@@ -5,7 +5,7 @@ go 1.27
 toolchain go1.27.4
 
 require (
-	github.com/AdamShannag/urlq v0.1.1
+	github.com/AdamShannag/urlq v0.2.0
 	github.com/AdamShannag/urlq/adapters/urlqbob v0.0.0
 	github.com/AdamShannag/urlq/adapters/urlqgoqu v0.0.0
 	github.com/AdamShannag/urlq/adapters/urlqhuma v0.0.0-00010101000000-000000000000
