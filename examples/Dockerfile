@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-FROM node:24-alpine AS web
+FROM node:25-alpine AS web
 RUN corepack enable
 WORKDIR /src/js
 COPY js .
