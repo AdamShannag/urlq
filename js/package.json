@@ -11,11 +11,11 @@
     "check": "pnpm -r check"
   },
   "devDependencies": {
-    "@types/node": "^22.20.7",
+    "@types/node": "^26.6.11",
     "happy-dom": "^21.0.4",
     "publint": "^0.3.25",
     "tsdown": "^0.23.8",
-    "typescript": "^6.0.3",
+    "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   }
 }
