@@ -11,6 +11,8 @@
 //	prepare(adapter, rawQuery) is GET /api/{adapter}/posts without running
 //	the statements: {"ok": {...response, "columns": [...]}} or
 //	{"error": {...}, "status": 400}.
+//	next(rawQuery, rowCount, lastRowJSON) is the cursor for the next page,
+//	or "" when there is none.
 package main
 
 import (
@@ -25,6 +27,7 @@ func main() {
 	js.Global().Set("urlq", js.ValueOf(map[string]any{
 		"schema":  js.FuncOf(jsSchema),
 		"prepare": js.FuncOf(jsPrepare),
+		"next":    js.FuncOf(jsNext),
 	}))
 	select {}
 }
@@ -48,6 +51,25 @@ func jsPrepare(_ js.Value, args []js.Value) any {
 		postsResponse
 		Columns []string `json:"columns"`
 	}{p.resp, p.columns}})
+}
+
+func jsNext(_ js.Value, args []js.Value) any {
+	if len(args) != 3 {
+		return ""
+	}
+	q, err := schema.Parse(args[0].String())
+	var last map[string]any
+	if err != nil || json.Unmarshal([]byte(args[2].String()), &last) != nil {
+		return ""
+	}
+	if len(q.Select) == 0 {
+		q.Select = defaultSelect
+	}
+	keys := selectSortColumns(q)
+	if q.Limit == 0 || args[1].Int() != q.Limit {
+		return ""
+	}
+	return nextCursor(q, keys, last)
 }
 
 func marshal(v any) string {

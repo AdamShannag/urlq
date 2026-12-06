@@ -21,6 +21,7 @@ export function encode(q: Query, schema?: Schema): string {
   if (q.fields?.length) parts.push(`${keys.fields}=${q.fields.map(escape).join(',')}`)
   if (q.limit) parts.push(`${keys.limit}=${q.limit}`)
   if (q.offset) parts.push(`${keys.offset}=${q.offset}`)
+  if (q.cursor && keys.cursor) parts.push(`${keys.cursor}=${escape(q.cursor)}`)
   return parts.join('&')
 }
 

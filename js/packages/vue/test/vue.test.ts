@@ -1,7 +1,7 @@
 import { memoryLocation, QueryStore, where } from '@adamshannag/urlq'
 import { expect, test } from 'vitest'
 import { effectScope, watch, nextTick } from 'vue'
-import { useUrlq } from '../src/index.ts'
+import { useUrlq } from '../src'
 
 test('exposes the query as refs and stops with its scope', async () => {
   const location = memoryLocation('title=go')

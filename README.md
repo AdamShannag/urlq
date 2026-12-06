@@ -67,6 +67,7 @@ code is compiled to WebAssembly and the database is
 - [SQL builders](#sql-builders)
 - [Web frameworks](#web-frameworks)
 - [Working with a parsed query](#working-with-a-parsed-query)
+- [Cursor pagination](#cursor-pagination)
 - [TypeScript](#typescript)
 - [Errors](#errors)
 - [Security model](#security-model)
@@ -92,49 +93,50 @@ npm install @adamshannag/urlq
 The core module has no dependencies. Each adapter is its own module, so you
 only pull in the SQL builder you use.
 
-| Go module                                                    | What it does                                 |
-| ------------------------------------------------------------ | -------------------------------------------- |
-| [`urlq`](https://pkg.go.dev/github.com/AdamShannag/urlq)     | Schema, parser, encoder, the filter tree      |
-| [`adapters/urlqgoqu`](adapters/urlqgoqu)                     | Filters, sorting, fields and paging for [goqu](https://github.com/doug-martin/goqu) |
-| [`adapters/urlqbob`](adapters/urlqbob)                       | The same for [bob](https://github.com/stephenafamo/bob), every dialect |
-| [`adapters/urlqjet`](adapters/urlqjet)                       | The same for [jet](https://github.com/go-jet/jet) |
-| [`adapters/urlqhuma`](adapters/urlqhuma)                     | Parsing and OpenAPI parameters for [Huma](https://huma.rocks) |
+| Go module                                                | What it does                                                                        |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| [`urlq`](https://pkg.go.dev/github.com/AdamShannag/urlq) | Schema, parser, encoder, the filter tree                                            |
+| [`adapters/urlqgoqu`](adapters/urlqgoqu)                 | Filters, sorting, fields and paging for [goqu](https://github.com/doug-martin/goqu) |
+| [`adapters/urlqbob`](adapters/urlqbob)                   | The same for [bob](https://github.com/stephenafamo/bob), every dialect              |
+| [`adapters/urlqjet`](adapters/urlqjet)                   | The same for [jet](https://github.com/go-jet/jet)                                   |
+| [`adapters/urlqhuma`](adapters/urlqhuma)                 | Parsing and OpenAPI parameters for [Huma](https://huma.rocks)                       |
 
-| npm package                                                  | What it does                                 |
-| ------------------------------------------------------------ | -------------------------------------------- |
-| [`@adamshannag/urlq`](js/packages/core)                      | Parse, encode and build queries; no dependencies |
-| [`@adamshannag/urlq-react`](js/packages/react)               | `useUrlq()`: the query in the address bar as React state |
-| [`@adamshannag/urlq-svelte`](js/packages/svelte)             | `new Urlq()`, plus `kitLocation()` for SvelteKit |
-| [`@adamshannag/urlq-vue`](js/packages/vue)                   | `useUrlq()` with refs                        |
-| [`@adamshannag/urlq-angular`](js/packages/angular)           | `injectUrlq()` with signals                  |
-| [`@adamshannag/urlq-tanstack`](js/packages/tanstack)         | `bindTable()`: TanStack Table's sorting, filters, paging and columns in the URL |
+| npm package                                          | What it does                                                                    |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------- |
+| [`@adamshannag/urlq`](js/packages/core)              | Parse, encode and build queries; no dependencies                                |
+| [`@adamshannag/urlq-react`](js/packages/react)       | `useUrlq()`: the query in the address bar as React state                        |
+| [`@adamshannag/urlq-svelte`](js/packages/svelte)     | `new Urlq()`, plus `kitLocation()` for SvelteKit                                |
+| [`@adamshannag/urlq-vue`](js/packages/vue)           | `useUrlq()` with refs                                                           |
+| [`@adamshannag/urlq-angular`](js/packages/angular)   | `injectUrlq()` with signals                                                     |
+| [`@adamshannag/urlq-tanstack`](js/packages/tanstack) | `bindTable()`: TanStack Table's sorting, filters, paging and columns in the URL |
 
 ## Query syntax
 
-| Query                 | Meaning                                          |
-| --------------------- | ------------------------------------------------ |
-| `name=jo`             | `name = 'jo'` (or the field's default operator)  |
-| `name=a,b`            | `name IN ('a', 'b')`                             |
-| `age[gte]=18`         | `age >= 18`                                      |
-| `name=a\|b`           | `name = 'a' OR name = 'b'`                       |
-| `name=a\|age=3`       | `name = 'a' OR age = 3`                          |
-| `(a=1&b=2)\|c=3`      | `(a = 1 AND b = 2) OR c = 3`                     |
-| `deleted[null]`       | `deleted IS NULL`                                |
-| `sort=-created,name`  | `ORDER BY created DESC, name ASC`                |
-| `fields=id,name`      | `SELECT id, name`                                |
-| `limit=20&offset=40`  | paging                                           |
+| Query                 | Meaning                                         |
+| --------------------- | ----------------------------------------------- |
+| `name=jo`             | `name = 'jo'` (or the field's default operator) |
+| `name=a,b`            | `name IN ('a', 'b')`                            |
+| `age[gte]=18`         | `age >= 18`                                     |
+| `name=a\|b`           | `name = 'a' OR name = 'b'`                      |
+| `name=a\|age=3`       | `name = 'a' OR age = 3`                         |
+| `(a=1&b=2)\|c=3`      | `(a = 1 AND b = 2) OR c = 3`                    |
+| `deleted[null]`       | `deleted IS NULL`                               |
+| `sort=-created,name`  | `ORDER BY created DESC, name ASC`               |
+| `fields=id,name`      | `SELECT id, name`                               |
+| `limit=20&offset=40`  | paging                                          |
+| `limit=20&cursor=...` | keyset paging, with `WithCursor`                |
 
 `|` binds tighter than `&`, because `&` already separates query parameters:
 `a=1|b=2&c=3` is `(a OR b) AND c`.
 
-| Operators                              | For                                         |
-| -------------------------------------- | ------------------------------------------- |
-| `eq ne`                                | equality                                    |
-| `gt gte lt lte`                        | comparison                                  |
-| `in nin`                               | lists                                       |
-| `contains icontains prefix suffix`     | substring search, wildcards escaped         |
-| `like nlike ilike nilike`              | raw LIKE patterns                           |
-| `null notnull`                         | nullable fields                             |
+| Operators                          | For                                 |
+| ---------------------------------- | ----------------------------------- |
+| `eq ne`                            | equality                            |
+| `gt gte lt lte`                    | comparison                          |
+| `in nin`                           | lists                               |
+| `contains icontains prefix suffix` | substring search, wildcards escaped |
+| `like nlike ilike nilike`          | raw LIKE patterns                   |
+| `null notnull`                     | nullable fields                     |
 
 `contains`, `prefix` and `suffix` escape `%` and `_` in the value, so searching
 for `50%` finds "50%" and nothing else. The raw `like` family passes your
@@ -212,6 +214,7 @@ urlq.WithLimit(20, 100)                 // default page size, max page size
 urlq.WithMaxOffset(10_000)
 urlq.WithDefaultSort("-created")
 urlq.WithTieBreak("p.id")               // a unique last sort key, for stable pages
+urlq.WithCursor()                       // keyset paging; needs WithTieBreak
 urlq.WithAlwaysSelect("p.id")           // kept when the client picks its fields
 urlq.WithKeys(urlq.Keys{Sort: "_sort"}) // rename reserved keys
 urlq.WithMaxDepth(8)                    // nesting of ( )        (default 8)
@@ -381,6 +384,51 @@ next := *q                                            // pagination links
 next.Offset += next.Limit
 link := "/users?" + users.Encode(&next)
 ```
+
+## Cursor pagination
+
+`OFFSET 100000` makes the database read and discard 100,000 rows, and rows
+added between requests shift every page. With `WithCursor`, a page starts
+after the last row the client saw instead:
+
+```go
+var posts = urlq.NewSchema(
+	urlq.Time("created").Column("p.created_at").Sortable(),
+	urlq.WithDefaultSort("-created"),
+	urlq.WithTieBreak("-p.id"),
+	urlq.WithLimit(20, 100),
+	urlq.WithCursor(),
+)
+```
+
+`Parse` turns `?cursor=...` into a filter on the sort columns, so every
+adapter renders it with no extra code:
+
+```sql
+WHERE p.created_at <= $1 AND (p.created_at < $1 OR (p.created_at = $1 AND p.id < $2))
+ORDER BY p.created_at DESC, p.id DESC
+```
+
+With an index on the sort columns, the thousandth page is as fast as the first.
+To link to the next page, pass the last row's values for each term of `q.Sort`,
+the tie-break included:
+
+```go
+last := rows[len(rows)-1]
+next := *q
+next.After = []any{last.CreatedAt, last.ID}
+link := "/posts?" + posts.Encode(&next) // or token := q.Cursor(last.CreatedAt, last.ID)
+```
+
+- Fetch `limit + 1` rows to know whether there is a next page, instead of
+  counting.
+- The cursor is tied to the sort. A request that changes the sort and keeps
+  the cursor is rejected, as is one that sends both `cursor` and `offset`.
+- Sort only on columns that are never NULL: a NULL can't be compared, so the
+  rows after it can't be reached.
+- Paging is forward only. For a back button, keep the cursors already visited.
+- `cursor` is only reserved once `WithCursor` is set, so existing fields named
+  `cursor` keep working. Rename the key with `WithKeys(urlq.Keys{Cursor: "after"})`.
 
 ## TypeScript
 

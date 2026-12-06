@@ -12,6 +12,8 @@ type Query struct {
 	Select []Ref // empty means the caller's default columns
 	Limit  int   // 0 means no limit
 	Offset int
+
+	After []any // sort values from the cursor; see [WithCursor]
 }
 
 // Ref names a field and the column behind it. A field declared with

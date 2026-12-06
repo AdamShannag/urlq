@@ -65,7 +65,9 @@ func (a *api) posts(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	resp.Millis = float64(time.Since(start).Microseconds()) / 1000
-	writeJSON(w, http.StatusOK, resp)
+	p.resp = resp
+	p.finish()
+	writeJSON(w, http.StatusOK, p.resp)
 }
 
 func (a *api) rows(ctx context.Context, s statement, names []string) ([]map[string]any, error) {
@@ -75,7 +77,7 @@ func (a *api) rows(ctx context.Context, s statement, names []string) ([]map[stri
 	}
 	defer func() { _ = rows.Close() }()
 
-	out := []map[string]any{}
+	out := make([]map[string]any, 0)
 	vals := make([]any, len(names))
 	ptrs := make([]any, len(names))
 	for i := range vals {

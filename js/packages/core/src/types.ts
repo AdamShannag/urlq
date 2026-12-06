@@ -52,6 +52,8 @@ export interface Query {
   fields?: string[] | undefined
   limit?: number | undefined
   offset?: number | undefined
+  /** An opaque cursor from the server, for keyset pagination. */
+  cursor?: string | undefined
 }
 
 /** The reserved keys, renamed on the server with urlq.WithKeys. */
@@ -60,6 +62,8 @@ export interface Keys {
   limit: string
   offset: string
   fields: string
+  /** Set when the server enables cursors with urlq.WithCursor. */
+  cursor?: string
 }
 
 export type FieldType = 'string' | 'int' | 'float' | 'bool' | 'time'
@@ -89,7 +93,7 @@ export function isGroup(f: Filter): f is Group {
   return 'nodes' in f
 }
 
-/** Operators that bind every value at once, as in IN (a, b). */
+/** Operators that bind every value at once, like IN (a, b). */
 export function takesList(op: Op): boolean {
   return op === 'in' || op === 'nin'
 }

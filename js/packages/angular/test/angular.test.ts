@@ -1,7 +1,7 @@
 import { memoryLocation, QueryStore } from '@adamshannag/urlq'
 import { createEnvironmentInjector, Injector, runInInjectionContext, type EnvironmentInjector } from '@angular/core'
 import { expect, test } from 'vitest'
-import { injectUrlq } from '../src/index.ts'
+import { injectUrlq } from '../src'
 
 test('exposes the query as signals until the injector is destroyed', () => {
   const location = memoryLocation('sort=-views')

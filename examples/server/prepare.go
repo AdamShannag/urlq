@@ -3,7 +3,10 @@ package main
 import (
 	"context"
 	"errors"
+	"math"
 	"net/http"
+	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/AdamShannag/urlq"
@@ -17,6 +20,7 @@ type postsResponse struct {
 	Count     statement        `json:"count"`
 	Filter    any              `json:"filter"`
 	Canonical string           `json:"canonical"`
+	Next      string           `json:"next,omitempty"`
 	Millis    float64          `json:"ms"`
 }
 
@@ -39,7 +43,9 @@ func (e *apiError) Error() string { return e.Body.Message }
 // response without rows and total, and the name of each selected column.
 type prepared struct {
 	resp    postsResponse
+	q       *urlq.Query
 	columns []string
+	sortBy  []string
 }
 
 // prepare parses a query string and renders its page and count statements.
@@ -64,6 +70,8 @@ func prepare(ctx context.Context, adapter, rawQuery string) (*prepared, error) {
 	if len(q.Select) == 0 {
 		q.Select = defaultSelect
 	}
+	p.q = q
+	p.sortBy = selectSortColumns(q)
 	if p.resp.Page, p.resp.Count, err = render(ctx, q); err != nil {
 		return nil, err
 	}
@@ -75,12 +83,64 @@ func prepare(ctx context.Context, adapter, rawQuery string) (*prepared, error) {
 
 	p.columns = make([]string, len(q.Select))
 	for i, c := range q.Select {
-		p.columns[i] = c.Field
-		if p.columns[i] == "" {
-			p.columns[i] = strings.TrimPrefix(c.Column, "p.")
-		}
+		p.columns[i] = columnName(c)
 	}
 	return p, nil
+}
+
+// selectSortColumns adds the sort columns the request didn't select, as
+// hidden _sort columns, and returns the row key of each sort term.
+func selectSortColumns(q *urlq.Query) []string {
+	keys := make([]string, len(q.Sort))
+	for i, s := range q.Sort {
+		j := slices.IndexFunc(q.Select, func(r urlq.Ref) bool { return r.Column == s.Column && r.Expr == s.Expr })
+		if j < 0 {
+			q.Select = append(slices.Clip(q.Select), urlq.Ref{Field: hiddenPrefix + strconv.Itoa(i), Column: s.Column, Expr: s.Expr})
+			j = len(q.Select) - 1
+		}
+		keys[i] = columnName(q.Select[j])
+	}
+	return keys
+}
+
+const hiddenPrefix = "_sort"
+
+func columnName(r urlq.Ref) string {
+	if r.Field != "" {
+		return r.Field
+	}
+	return strings.TrimPrefix(r.Column, "p.")
+}
+
+// finish sets the cursor for the next page from a full page's last row, and
+// drops the hidden sort columns.
+func (p *prepared) finish() {
+	rows := p.resp.Rows
+	if p.q.Limit > 0 && len(rows) == p.q.Limit {
+		p.resp.Next = nextCursor(p.q, p.sortBy, rows[len(rows)-1])
+	}
+	for _, row := range rows {
+		for k := range row {
+			if strings.HasPrefix(k, hiddenPrefix) {
+				delete(row, k)
+			}
+		}
+	}
+}
+
+func nextCursor(q *urlq.Query, keys []string, last map[string]any) string {
+	values := make([]any, len(keys))
+	for i, k := range keys {
+		v := last[k]
+		if f, ok := v.(float64); ok && f == math.Trunc(f) {
+			v = int64(f)
+		}
+		if v == nil {
+			return ""
+		}
+		values[i] = v
+	}
+	return q.Cursor(values...)
 }
 
 func nodeJSON(n urlq.Node) any {

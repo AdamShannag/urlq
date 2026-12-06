@@ -11,7 +11,7 @@ import {
   UrlqError,
   where,
   type Schema,
-} from '../src/index.ts'
+} from '../src'
 
 describe('encode', () => {
   test('nests groups the way the grammar reads them', () => {
@@ -151,6 +151,20 @@ describe('QueryStore', () => {
     expect(store.snapshot()).toBe(first)
     store.set({ limit: 3 })
     expect(store.snapshot()).not.toBe(first)
+  })
+
+  test('update drops the cursor when the sort changes', () => {
+    const schema: Schema = { keys: { sort: 'sort', limit: 'limit', offset: 'offset', fields: 'fields', cursor: 'cursor' }, fields: [] }
+    const store = new QueryStore({ location: memoryLocation('limit=10&cursor=abc'), schema })
+    expect(store.query.cursor).toBe('abc')
+    store.update({ cursor: 'def' })
+    expect(store.search).toBe('limit=10&cursor=def')
+    store.update({ sort: [sort('a')] })
+    expect(store.search).toBe('sort=a&limit=10')
+  })
+
+  test('a field named cursor stays a filter without cursor support', () => {
+    expect(parse('cursor=abc')).toEqual({ filter: { field: 'cursor', op: undefined, values: ['abc'] } })
   })
 
   test('update goes back to the first page when the filter changes', () => {

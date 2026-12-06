@@ -117,12 +117,12 @@ export class QueryStore {
 
   /**
    * Merges changes into the query. A change to the filter, sort or page size
-   * goes back to the first page unless the change sets an offset itself.
+   * goes back to the first page unless the change sets an offset or cursor.
    */
   update(changes: Partial<Query>, options?: SetOptions): void {
     this.set((q) => {
       const reset = 'filter' in changes || 'sort' in changes || 'limit' in changes
-      return { ...q, ...(reset && { offset: undefined }), ...changes }
+      return { ...q, ...(reset && { offset: undefined, cursor: undefined }), ...changes }
     }, options)
   }
 

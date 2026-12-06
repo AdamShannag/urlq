@@ -102,13 +102,20 @@ export function Results({ pg, schema }: { pg: Playground; schema: Schema }) {
   const last = Math.min((pageIndex + 1) * pageSize, total)
   const pages = Math.max(table.getPageCount(), 1)
   const visible = table.getVisibleLeafColumns()
+  const cursor = pg.urlq.query.cursor
+  const nextCursor = () => store.update({ cursor: result?.next, offset: undefined })
 
   return (
     <div className="flex min-w-0 flex-col">
       <div className="flex h-12 items-center justify-between gap-3 px-4 sm:px-6">
         <p className="text-[13px] text-muted-foreground tabular-nums">
           {result ? (
-            total ? (
+            total && cursor ? (
+              <>
+                <span className="text-foreground">{formatCount(result.rows.length)}</span> posts after the cursor,{' '}
+                {formatCount(total)} from here
+              </>
+            ) : total ? (
               <>
                 <span className="text-foreground">
                   {formatCount(first)}–{formatCount(last)}
@@ -262,21 +269,38 @@ export function Results({ pg, schema }: { pg: Playground; schema: Schema }) {
           </Select>
         </div>
         <div className="flex items-center gap-1">
-          <span className="mr-2 text-[13px] text-muted-foreground tabular-nums">
-            Page {formatCount(pageIndex + 1)} of {formatCount(pages)}
-          </span>
-          <Button variant="outline" size="icon-sm" disabled={!table.getCanPreviousPage()} onClick={() => table.firstPage()} aria-label="First page">
-            <ChevronsLeftIcon />
-          </Button>
-          <Button variant="outline" size="icon-sm" disabled={!table.getCanPreviousPage()} onClick={() => table.previousPage()} aria-label="Previous page">
-            <ChevronLeftIcon />
-          </Button>
-          <Button variant="outline" size="icon-sm" disabled={!table.getCanNextPage()} onClick={() => table.nextPage()} aria-label="Next page">
-            <ChevronRightIcon />
-          </Button>
-          <Button variant="outline" size="icon-sm" disabled={!table.getCanNextPage()} onClick={() => table.lastPage()} aria-label="Last page">
-            <ChevronsRightIcon />
-          </Button>
+          {cursor ? (
+            <>
+              <span className="mr-2 text-[13px] text-muted-foreground">Keyset page</span>
+              <Button variant="outline" size="icon-sm" onClick={() => store.update({ cursor: undefined })} aria-label="First page">
+                <ChevronsLeftIcon />
+              </Button>
+              <Button variant="outline" size="icon-sm" disabled={!result?.next} onClick={nextCursor} aria-label="Next page">
+                <ChevronRightIcon />
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button variant="ghost" size="sm" className="mr-1" disabled={!result?.next} onClick={nextCursor} title="Next page with a keyset cursor instead of an offset">
+                Cursor <ChevronRightIcon data-icon="inline-end" />
+              </Button>
+              <span className="mr-2 text-[13px] text-muted-foreground tabular-nums">
+                Page {formatCount(pageIndex + 1)} of {formatCount(pages)}
+              </span>
+              <Button variant="outline" size="icon-sm" disabled={!table.getCanPreviousPage()} onClick={() => table.firstPage()} aria-label="First page">
+                <ChevronsLeftIcon />
+              </Button>
+              <Button variant="outline" size="icon-sm" disabled={!table.getCanPreviousPage()} onClick={() => table.previousPage()} aria-label="Previous page">
+                <ChevronLeftIcon />
+              </Button>
+              <Button variant="outline" size="icon-sm" disabled={!table.getCanNextPage()} onClick={() => table.nextPage()} aria-label="Next page">
+                <ChevronRightIcon />
+              </Button>
+              <Button variant="outline" size="icon-sm" disabled={!table.getCanNextPage()} onClick={() => table.lastPage()} aria-label="Last page">
+                <ChevronsRightIcon />
+              </Button>
+            </>
+          )}
         </div>
       </div>
     </div>

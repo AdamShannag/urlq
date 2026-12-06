@@ -1,6 +1,6 @@
 import { memoryLocation, or, QueryStore, where } from '@adamshannag/urlq'
 import { describe, expect, test } from 'vitest'
-import { bindTable, fromQuery, toQuery } from '../src/index.ts'
+import { bindTable, fromQuery, toQuery } from '../src'
 
 const columns = ['id', 'title', 'status', 'views']
 

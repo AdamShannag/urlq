@@ -139,8 +139,9 @@ func compareSQL(op urlq.Op) string {
 		return " < "
 	case urlq.Lte:
 		return " <= "
+	default:
+		return ""
 	}
-	return ""
 }
 
 type cond struct {

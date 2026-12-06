@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"os"
+	"time"
 
 	"github.com/AdamShannag/urlq"
 )
@@ -29,7 +30,14 @@ func main() {
 		urlq.Enum("role", "admin", "member", "guest"),
 		urlq.String("author.name").Column("a.name"),
 		urlq.WithMaxDepth(4),
+		urlq.WithTieBreak("id"),
+		urlq.WithCursor(),
 	)
+	sorted, err := schema.Parse("sort=-created,name")
+	if err != nil {
+		panic(err)
+	}
+	cursor := sorted.Cursor(time.Date(2026, 3, 1, 10, 20, 30, 0, time.UTC), "jo", 42)
 	raws := []string{
 		"",
 		"name=jo",
@@ -87,6 +95,10 @@ func main() {
 		"sort=name&sort=age",
 		"name=%zz",
 		"(name=a&sort=age)",
+		"sort=-created,name&limit=5&cursor=" + cursor,
+		"name=x&cursor=" + cursor + "&sort=-created,name",
+		"cursor=" + cursor,
+		"cursor=" + cursor + "&offset=5&sort=-created,name",
 	}
 	out := struct {
 		Schema *urlq.Schema `json:"schema"`

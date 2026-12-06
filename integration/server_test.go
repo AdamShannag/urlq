@@ -18,7 +18,7 @@ import (
 	"github.com/labstack/echo/v4"
 
 	"github.com/AdamShannag/urlq"
-	urlqhuma "github.com/AdamShannag/urlq/adapters/urlqhuma"
+	"github.com/AdamShannag/urlq/adapters/urlqhuma"
 )
 
 type result struct {
@@ -125,6 +125,7 @@ func startFiber(t *testing.T) string {
 		}
 	}()
 	t.Cleanup(func() { _ = app.Shutdown() })
+	//goland:noinspection HttpUrlsUsage
 	return "http://" + ln.Addr().String()
 }
 

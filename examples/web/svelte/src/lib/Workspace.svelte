@@ -72,7 +72,7 @@
 							</dd>
 							<dt class="text-muted-foreground">Page</dt>
 							<dd class="font-mono tabular-nums">
-								limit {#if query.limit}{query.limit}{:else}<span class="text-faint">default</span>{/if}, offset {query.offset ?? 0}
+								limit {#if query.limit}{query.limit}{:else}<span class="text-faint">default</span>{/if}, {#if query.cursor}after a cursor{:else}offset {query.offset ?? 0}{/if}
 							</dd>
 						</dl>
 					</div>

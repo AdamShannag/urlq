@@ -23,6 +23,7 @@ func Pattern(op Op, value string) string {
 		return likeEscaper.Replace(value) + "%"
 	case Suffix:
 		return "%" + likeEscaper.Replace(value)
+	default:
+		return value
 	}
-	return value
 }

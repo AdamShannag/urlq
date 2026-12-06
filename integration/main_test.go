@@ -35,7 +35,7 @@ var databases []*database
 func TestMain(m *testing.M) {
 	code, err := run(m)
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "integration:", err)
+		_, _ = fmt.Fprintln(os.Stderr, "integration:", err)
 		code = 1
 	}
 	os.Exit(code)
@@ -214,5 +214,6 @@ func newSchema(city, titleLength string) *urlq.Schema {
 		urlq.WithMaxConds(1000),
 		urlq.WithTieBreak("p.id"),
 		urlq.WithAlwaysSelect("p.id"),
+		urlq.WithCursor(),
 	)
 }

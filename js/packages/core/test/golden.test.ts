@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
-import { encode, parse, UrlqError, type Schema } from '../src/index.ts'
+import { encode, parse, UrlqError, type Schema } from '../src'
 
 const golden: {
   schema: Schema

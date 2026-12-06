@@ -37,7 +37,7 @@ func expect(q *urlq.Query, nullsFirst bool) []int64 {
 	if q.Limit > 0 {
 		rows = rows[:min(q.Limit, len(rows))]
 	}
-	ids := []int64{}
+	var ids []int64
 	for _, p := range rows {
 		ids = append(ids, p.id)
 	}
@@ -125,6 +125,7 @@ func holds(c *urlq.Cond, v any) bool {
 		return v == nil
 	case urlq.NotNull:
 		return v != nil
+	default:
 	}
 	if v == nil {
 		return false
@@ -146,6 +147,7 @@ func holds(c *urlq.Cond, v any) bool {
 		return compare(v, c.Values[0]) < 0
 	case urlq.Lte:
 		return compare(v, c.Values[0]) <= 0
+	default:
 	}
 
 	s, arg := v.(string), c.Values[0].(string)
@@ -166,6 +168,7 @@ func holds(c *urlq.Cond, v any) bool {
 		return like(lowerASCII(s), lowerASCII(arg))
 	case urlq.NotILike:
 		return !like(lowerASCII(s), lowerASCII(arg))
+	default:
 	}
 	panic("unknown operator " + c.Op.String())
 }

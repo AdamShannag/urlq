@@ -36,8 +36,10 @@ type parser struct {
 	pos      int
 	depth    int
 	conds    int
-	seen     [4]bool
+	seen     [5]bool
 	limitSet bool
+	cursor   string
+	cursorAt int
 }
 
 const (
@@ -45,6 +47,7 @@ const (
 	keyLimit
 	keyOffset
 	keyFields
+	keyCursor
 )
 
 type key struct {
@@ -82,6 +85,17 @@ func (p *parser) parse() (*Query, error) {
 	}
 	if t := p.s.tieBreak; t != nil && !slices.ContainsFunc(q.Sort, func(o Sort) bool { return o.Column == t.Column }) {
 		q.Sort = append(q.Sort, *t)
+	}
+	if p.cursor != "" {
+		if q.Offset > 0 {
+			return nil, errorf(ErrValue, p.cursorAt, p.s.keys.Cursor, "cannot be combined with %s", p.s.keys.Offset)
+		}
+		after, err := p.s.decodeCursor(p.cursor, q.Sort, p.cursorAt)
+		if err != nil {
+			return nil, err
+		}
+		q.After = after
+		q.And(keyset(q.Sort, after))
 	}
 	return q, nil
 }
@@ -240,6 +254,7 @@ func (p *parser) values(k key, start int) (Node, error) {
 		op = In
 	case Ne:
 		op = NotIn
+	default:
 	}
 	if !f.ops.Has(op) {
 		return nil, errorf(ErrOperator, start, f.name, "%s, implied by the list of values", op)
@@ -339,6 +354,12 @@ func (p *parser) reserved(q *Query, i int, name string, start int) error {
 		q.Offset, err = number(name, raw, valueStart, p.s.maxOffset)
 	case keyFields:
 		q.Select, err = p.s.parseSelect(raw, valueStart)
+	case keyCursor:
+		var ok bool
+		if p.cursor, ok = unescape(raw); !ok {
+			err = errorf(ErrSyntax, valueStart, name, "bad escape")
+		}
+		p.cursorAt = valueStart
 	}
 	return err
 }
@@ -421,6 +442,9 @@ func (s *Schema) reservedIndex(name string) int {
 		return keyOffset
 	case s.keys.Fields:
 		return keyFields
+	}
+	if name != "" && name == s.keys.Cursor {
+		return keyCursor
 	}
 	return -1
 }

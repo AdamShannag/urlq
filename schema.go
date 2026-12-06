@@ -15,6 +15,7 @@ type Keys struct {
 	Limit  string
 	Offset string
 	Fields string
+	Cursor string
 }
 
 // Schema is the set of fields a query may use, with the limits that apply.
@@ -35,6 +36,7 @@ type Schema struct {
 	defaultSort   []Sort
 	tieBreak      *Sort
 	alwaysSelect  []Ref
+	cursor        bool
 	errs          []error
 }
 
@@ -54,6 +56,7 @@ func WithKeys(k Keys) Option {
 		s.keys.Limit = cmp.Or(k.Limit, s.keys.Limit)
 		s.keys.Offset = cmp.Or(k.Offset, s.keys.Offset)
 		s.keys.Fields = cmp.Or(k.Fields, s.keys.Fields)
+		s.keys.Cursor = cmp.Or(k.Cursor, s.keys.Cursor)
 	})
 }
 
@@ -129,7 +132,7 @@ func IgnoreUnknown() Option {
 // type cannot support, since that is a bug in the calling code.
 func NewSchema(opts ...Option) *Schema {
 	s := &Schema{
-		keys:      Keys{Sort: "sort", Limit: "limit", Offset: "offset", Fields: "fields"},
+		keys:      Keys{Sort: "sort", Limit: "limit", Offset: "offset", Fields: "fields", Cursor: "cursor"},
 		maxDepth:  8,
 		maxConds:  64,
 		maxValues: 100,
@@ -158,6 +161,11 @@ func (s *Schema) init() error {
 	}
 	if slices.ContainsFunc(s.alwaysSelect, func(r Ref) bool { return r.Column == "" }) {
 		return errors.New("empty column in WithAlwaysSelect")
+	}
+	if !s.cursor {
+		s.keys.Cursor = ""
+	} else if s.tieBreak == nil {
+		return errors.New("WithCursor needs WithTieBreak, so that every row has a unique position")
 	}
 	if s.maxLimit > 0 && s.defaultLimit == 0 {
 		s.defaultLimit = s.maxLimit
@@ -188,7 +196,7 @@ func (s *Schema) init() error {
 }
 
 func (s *Schema) reserved(key string) bool {
-	return key == s.keys.Sort || key == s.keys.Limit || key == s.keys.Offset || key == s.keys.Fields
+	return s.reservedIndex(key) >= 0
 }
 
 func (f *spec) validate() error {

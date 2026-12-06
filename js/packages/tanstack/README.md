@@ -27,12 +27,12 @@ function Posts() {
 `manual…` flags; spread it into the table options. It works with any
 TanStack adapter, since it only reads and writes the store.
 
-| Table state        | Query string                                    |
-| ------------------ | ----------------------------------------------- |
-| sorting            | `sort=-views,title`                             |
-| column filters     | `title=go`, `status=draft,published`, `views[gte]=10` |
-| pagination         | `limit` and `offset`                            |
-| column visibility  | `fields=id,title`, only when `columns` is given |
+| Table state       | Query string                                          |
+| ----------------- | ----------------------------------------------------- |
+| sorting           | `sort=-views,title`                                   |
+| column filters    | `title=go`, `status=draft,published`, `views[gte]=10` |
+| pagination        | `limit` and `offset`                                  |
+| column visibility | `fields=id,title`, only when `columns` is given       |
 
 A filter value can be a value, a list (`in`), or `{ op, value }` for any
 other operator. Conditions the table can't show, such as OR groups, are

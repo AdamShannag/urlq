@@ -28,7 +28,11 @@ function Summary({ pg }: { pg: Playground }) {
   return (
     <p className="text-[13px] text-muted-foreground tabular-nums">
       <span className="text-foreground">
-        {filtered ? `${formatCount(result.total)} posts match` : `All ${formatCount(result.total)} posts`}
+        {pg.urlq.query.cursor
+          ? `${formatCount(result.total)} posts from the cursor on`
+          : filtered
+            ? `${formatCount(result.total)} posts match`
+            : `All ${formatCount(result.total)} posts`}
       </span>
       {' · '}page and count in {result.ms} ms through <span className="font-mono text-foreground">{result.adapter}</span>
     </p>

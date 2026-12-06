@@ -76,7 +76,7 @@ class Parser {
   parse(): Query {
     const filters: Filter[] = []
     for (;;) {
-      while (this.eat('&'));
+      while (this.peek() === '&') this.pos++
       if (this.eof()) break
       const n = this.clause()
       if (n) filters.push(n)
@@ -208,6 +208,9 @@ class Parser {
       case this.keys.fields:
         this.query.fields = pieces.map((piece) => unescape(piece, at, name))
         break
+      case this.keys.cursor:
+        this.query.cursor = unescape(raw, at, name)
+        break
       default: {
         const n = Number(raw)
         if (!Number.isInteger(n) || n < 0) {
@@ -222,7 +225,7 @@ class Parser {
 
   private isReserved(name: string): boolean {
     const k = this.keys
-    return name === k.sort || name === k.limit || name === k.offset || name === k.fields
+    return name === k.sort || name === k.limit || name === k.offset || name === k.fields || (!!k.cursor && name === k.cursor)
   }
 
   private bareValue(): boolean {
