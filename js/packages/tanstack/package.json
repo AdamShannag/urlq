@@ -9,7 +9,13 @@
     "url": "git+https://github.com/AdamShannag/urlq.git",
     "directory": "js/packages/tanstack"
   },
-  "keywords": ["urlq", "tanstack", "tanstack-table", "server-side", "filter"],
+  "keywords": [
+    "urlq",
+    "tanstack",
+    "tanstack-table",
+    "server-side",
+    "filter"
+  ],
   "type": "module",
   "sideEffects": false,
   "exports": {
@@ -25,7 +31,9 @@
       "./package.json": "./package.json"
     }
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsdown src/index.ts --platform neutral --dts --publint",
     "test": "vitest run",

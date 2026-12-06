@@ -45,13 +45,13 @@
   },
   "peerDependencies": {
     "@adamshannag/urlq": "workspace:^",
-    "svelte": "^5.7.0",
-    "@sveltejs/kit": ">=2"
+    "@sveltejs/kit": ">=2",
+    "svelte": "^5.7.0"
   },
   "devDependencies": {
     "@adamshannag/urlq": "workspace:^",
-    "svelte": "^5.60.2",
-    "@sveltejs/kit": "^3.5.0"
+    "@sveltejs/kit": "^3.5.0",
+    "svelte": "^5.60.2"
   },
   "peerDependenciesMeta": {
     "@sveltejs/kit": {
