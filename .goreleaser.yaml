@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://goreleaser.com/static/schema.json
+version: 2
+
+project_name: urlq
+
+# urlq is a library: the release is the tag, the changelog and the notes.
+builds:
+  - skip: true
+
+changelog:
+  use: github
+  sort: asc
+  groups:
+    - title: Features
+      regexp: '^.*?feat(\(.+\))??!?:.+$'
+      order: 0
+    - title: Bug fixes
+      regexp: '^.*?fix(\(.+\))??!?:.+$'
+      order: 1
+    - title: Performance
+      regexp: '^.*?perf(\(.+\))??!?:.+$'
+      order: 2
+    - title: Other changes
+      order: 999
+  filters:
+    exclude:
+      - '^docs:'
+      - '^test:'
+      - '^ci:'
+      - '^chore'
+      - 'Merge pull request'
+
+release:
+  github:
+    owner: AdamShannag
+    name: urlq
+  prerelease: auto
+  mode: replace
+  header: |
+    ## Install
+
+    ```sh
+    go get github.com/AdamShannag/urlq@{{ .Tag }}
+    # one of the SQL builders
+    go get github.com/AdamShannag/urlq/adapters/urlqgoqu@{{ .Tag }}
+    go get github.com/AdamShannag/urlq/adapters/urlqbob@{{ .Tag }}
+    go get github.com/AdamShannag/urlq/adapters/urlqjet@{{ .Tag }}
+    # OpenAPI for Huma
+    go get github.com/AdamShannag/urlq/adapters/urlqhuma@{{ .Tag }}
+    ```
+
+    ```sh
+    npm install @adamshannag/urlq@{{ .Version }}
+    ```
+  footer: |
+    {{ if .PreviousTag }}**Full changelog**: https://github.com/AdamShannag/urlq/compare/{{ .PreviousTag }}...{{ .Tag }}{{ end }}

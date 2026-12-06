@@ -1,0 +1,22 @@
+# Go
+*.prof
+*.test
+coverage.out
+dist/
+
+# Node
+node_modules/
+.svelte-kit/
+build/
+*.tsbuildinfo
+.vitest/
+
+# Editors and local tools
+.idea/
+.vscode/
+.junie/
+.taste-skill/
+.DS_Store
+
+# Local builds
+/examples/server/server

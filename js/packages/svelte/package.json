@@ -1,0 +1,61 @@
+{
+  "name": "@adamshannag/urlq-svelte",
+  "version": "0.1.0",
+  "description": "Svelte 5 and SvelteKit bindings for a urlq query kept in the address bar.",
+  "license": "MIT",
+  "author": "Adam Shannag",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AdamShannag/urlq.git",
+    "directory": "js/packages/svelte"
+  },
+  "keywords": [
+    "urlq",
+    "svelte",
+    "sveltekit",
+    "runes"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./kit": "./src/kit.ts",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./kit": {
+        "types": "./dist/kit.d.ts",
+        "default": "./dist/kit.js"
+      },
+      "./package.json": "./package.json"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsdown src/index.ts src/kit.ts --platform neutral --dts --publint --deps.never-bundle '$app/state' --deps.never-bundle '$app/navigation'",
+    "test": "vitest run",
+    "check": "tsc -p ."
+  },
+  "peerDependencies": {
+    "@adamshannag/urlq": "workspace:^",
+    "svelte": "^5.7.0",
+    "@sveltejs/kit": ">=2"
+  },
+  "devDependencies": {
+    "@adamshannag/urlq": "workspace:^",
+    "svelte": "^5.60.2",
+    "@sveltejs/kit": "^3.5.0"
+  },
+  "peerDependenciesMeta": {
+    "@sveltejs/kit": {
+      "optional": true
+    }
+  }
+}

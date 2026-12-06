@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="favicon.svg" />
+    <title>urlq playground</title>
+    <style>
+      :root { color-scheme: light dark; --fg: #171717; --muted: #737373; --line: #e5e5e5; --bg: #fff; --card: #fafafa; }
+      @media (prefers-color-scheme: dark) { :root { --fg: #fafafa; --muted: #a3a3a3; --line: #262626; --bg: #0a0a0a; --card: #141414; } }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-height: 100svh; display: grid; place-items: center; padding: 2rem; background: var(--bg); color: var(--fg); font: 16px/1.5 system-ui, sans-serif; }
+      main { width: min(40rem, 100%); display: flex; flex-direction: column; gap: 2rem; }
+      h1 { margin: 0; font: 600 2rem/1 ui-monospace, Menlo, monospace; letter-spacing: -0.02em; }
+      p { margin: 0.5rem 0 0; color: var(--muted); }
+      code { font: 0.9em ui-monospace, Menlo, monospace; color: var(--fg); }
+      nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; }
+      a { display: flex; flex-direction: column; gap: 0.25rem; padding: 1.25rem; border: 1px solid var(--line); border-radius: 0.75rem; background: var(--card); color: inherit; text-decoration: none; transition: border-color 0.15s; }
+      a:hover, a:focus-visible { border-color: var(--muted); }
+      a strong { font-weight: 600; }
+      a.inline { display: inline; padding: 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 3px; }
+      a span, a code { color: var(--muted); font-size: 0.8125rem; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>urlq</h1>
+        <p>Type a query string, watch it become a typed filter tree and real SQL through <code>goqu</code>, <code>bob</code> or <code>jet</code>, run against 20,000 posts in Postgres.</p>
+      </header>
+      <nav>
+        <a href="svelte/"><strong>SvelteKit</strong><span>shadcn-svelte</span><code>@adamshannag/urlq-svelte</code></a>
+        <a href="react/"><strong>React</strong><span>shadcn/ui</span><code>@adamshannag/urlq-react</code></a>
+      </nav>
+      <p>Both UIs talk to the same Go code. Run with Docker, it is a JSON API at <code>/api/{goqu,bob,jet}/posts</code>. On GitHub Pages it is compiled to WebAssembly and runs its SQL on <a class="inline" href="https://pglite.dev">PGlite</a>, Postgres in your browser.</p>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,146 @@
+@import '@fontsource/ibm-plex-sans/400.css';
+@import '@fontsource/ibm-plex-sans/500.css';
+@import '@fontsource/ibm-plex-sans/600.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
+
+/*
+ * Framed sheet: the sidebar sits on a tinted frame, the work on a white sheet
+ * inset 8px from the window, separated by one tone step and a hairline.
+ * Colour is kept for data: query and SQL tokens, status, one selected state.
+ */
+:root {
+  --ground: #f3f6f7;
+  --raised: #f4f6f8;
+  --active: #e6eaec;
+  --rule: #eff1f2;
+  --faint: #6b6d6e;
+  --hue: #1b6c80;
+  --hue-2: #2f70bb;
+  --hue-3: #8a5a08;
+
+  --background: #ffffff;
+  --foreground: #131416;
+  --card: #ffffff;
+  --card-foreground: #131416;
+  --popover: #ffffff;
+  --popover-foreground: #131416;
+  --primary: #1d1f20;
+  --primary-foreground: #ffffff;
+  --secondary: #f4f6f8;
+  --secondary-foreground: #131416;
+  --muted: #f4f6f8;
+  --muted-foreground: #5d5f60;
+  --accent: #ebedee;
+  --accent-foreground: #131416;
+  --destructive: #c4242a;
+  --border: #e6e8ea;
+  --input: #cdced1;
+  --ring: #1b6c80;
+  --radius: 0.5rem;
+
+  --pill-positive-bg: #dcfae5;
+  --pill-positive-ink: #04250e;
+  --pill-warning-bg: #fffbeb;
+  --pill-warning-ink: #92400e;
+  --pill-neutral-bg: #ebedee;
+  --pill-neutral-ink: #353736;
+}
+
+.dark {
+  --ground: #0b0c0d;
+  --raised: #18191b;
+  --active: #222326;
+  --rule: #1c1d1f;
+  --faint: #949494;
+  --hue: #5bb7cc;
+  --hue-2: #7aa7e8;
+  --hue-3: #e0b35a;
+
+  --background: #111213;
+  --foreground: #f4f4f5;
+  --card: #111213;
+  --card-foreground: #f4f4f5;
+  --popover: #18191b;
+  --popover-foreground: #f4f4f5;
+  --primary: #f4f4f5;
+  --primary-foreground: #111213;
+  --secondary: #1b1c1e;
+  --secondary-foreground: #f4f4f5;
+  --muted: #1b1c1e;
+  --muted-foreground: #b4b4b4;
+  --accent: #232427;
+  --accent-foreground: #f4f4f5;
+  --destructive: #f07470;
+  --border: #242628;
+  --input: #3a3c3f;
+  --ring: #5bb7cc;
+
+  --pill-positive-bg: #15301f;
+  --pill-positive-ink: #8fe0ad;
+  --pill-warning-bg: #33260e;
+  --pill-warning-ink: #f1c46b;
+  --pill-neutral-bg: #232427;
+  --pill-neutral-ink: #c9c9c9;
+}
+
+@theme inline {
+  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-heading: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --color-ground: var(--ground);
+  --color-raised: var(--raised);
+  --color-active: var(--active);
+  --color-rule: var(--rule);
+  --color-faint: var(--faint);
+  --color-hue: var(--hue);
+  --color-hue-2: var(--hue-2);
+  --color-hue-3: var(--hue-3);
+  --color-pill-positive: var(--pill-positive-bg);
+  --color-pill-positive-ink: var(--pill-positive-ink);
+  --color-pill-warning: var(--pill-warning-bg);
+  --color-pill-warning-ink: var(--pill-warning-ink);
+  --color-pill-neutral: var(--pill-neutral-bg);
+  --color-pill-neutral-ink: var(--pill-neutral-ink);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    font-size: 14px;
+    line-height: 20px;
+    background: var(--ground);
+    color: var(--foreground);
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--hue) 22%, transparent);
+  }
+}
+
+@layer components {
+  .code {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    line-height: 1.7;
+    white-space: pre;
+    overflow-x: auto;
+    padding: 14px 16px;
+    border-radius: 8px;
+    background: var(--raised);
+    color: var(--foreground);
+  }
+  .tok-keyword { color: var(--hue); font-weight: 500; }
+  .tok-string { color: var(--hue-2); }
+  .tok-number, .tok-param { color: var(--hue-3); }
+  .tok-ident { color: var(--foreground); }
+  .tok-text { color: var(--muted-foreground); }
+
+  .q-field { color: var(--foreground); }
+  .q-reserved { color: var(--muted-foreground); }
+  .q-op { color: var(--hue); }
+  .q-value { color: var(--hue-2); }
+  .q-punct { color: var(--faint); }
+}

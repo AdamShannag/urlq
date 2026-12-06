@@ -1,0 +1,13 @@
+go 1.27
+
+toolchain go1.27.4
+
+use (
+	.
+	./adapters/urlqbob
+	./adapters/urlqgoqu
+	./adapters/urlqhuma
+	./adapters/urlqjet
+	./examples/server
+	./integration
+)

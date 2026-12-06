@@ -1,0 +1,40 @@
+{
+  "name": "@adamshannag/urlq-tanstack",
+  "version": "0.1.0",
+  "description": "Keep TanStack Table sorting, filters, paging and column visibility in a urlq query string.",
+  "license": "MIT",
+  "author": "Adam Shannag",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AdamShannag/urlq.git",
+    "directory": "js/packages/tanstack"
+  },
+  "keywords": ["urlq", "tanstack", "tanstack-table", "server-side", "filter"],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./package.json": "./package.json"
+    }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsdown src/index.ts --platform neutral --dts --publint",
+    "test": "vitest run",
+    "check": "tsc -p ."
+  },
+  "peerDependencies": {
+    "@adamshannag/urlq": "workspace:^"
+  },
+  "devDependencies": {
+    "@adamshannag/urlq": "workspace:^"
+  }
+}

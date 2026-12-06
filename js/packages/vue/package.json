@@ -1,0 +1,48 @@
+{
+  "name": "@adamshannag/urlq-vue",
+  "version": "0.1.0",
+  "description": "Vue composable for a urlq query kept in the address bar.",
+  "license": "MIT",
+  "author": "Adam Shannag",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AdamShannag/urlq.git",
+    "directory": "js/packages/vue"
+  },
+  "keywords": [
+    "urlq",
+    "vue",
+    "composable"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./package.json": "./package.json"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsdown src/index.ts --platform neutral --dts --publint",
+    "test": "vitest run",
+    "check": "tsc -p ."
+  },
+  "peerDependencies": {
+    "@adamshannag/urlq": "workspace:^",
+    "vue": "^3.3.0"
+  },
+  "devDependencies": {
+    "@adamshannag/urlq": "workspace:^",
+    "vue": "^3.5.47"
+  }
+}

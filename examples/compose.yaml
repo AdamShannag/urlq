@@ -1,0 +1,31 @@
+name: urlq-demo
+
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: urlq
+      POSTGRES_PASSWORD: urlq
+      POSTGRES_DB: urlq
+    ports:
+      - "${URLQ_DB_PORT:-55432}:5432"
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U urlq -d urlq"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  app:
+    build:
+      context: ..
+      dockerfile: examples/Dockerfile
+    environment:
+      DATABASE_URL: postgres://urlq:urlq@db:5432/urlq
+      STATIC_DIR: /srv/web
+    ports:
+      - "${URLQ_PORT:-8080}:8080"
+    depends_on:
+      db:
+        condition: service_healthy

@@ -1,0 +1,376 @@
+{
+  "schema": {
+    "keys": {
+      "sort": "sort",
+      "limit": "limit",
+      "offset": "offset",
+      "fields": "fields"
+    },
+    "fields": [
+      {
+        "name": "name",
+        "type": "string",
+        "ops": [
+          "eq",
+          "ne",
+          "in",
+          "nin",
+          "contains",
+          "icontains",
+          "prefix",
+          "suffix"
+        ],
+        "defaultOp": "eq",
+        "sortable": true,
+        "selectable": true
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "ops": [
+          "eq",
+          "ne",
+          "in",
+          "nin",
+          "like",
+          "nlike",
+          "ilike",
+          "nilike",
+          "contains",
+          "icontains",
+          "prefix",
+          "suffix"
+        ],
+        "defaultOp": "icontains",
+        "sortable": false,
+        "selectable": true
+      },
+      {
+        "name": "age",
+        "type": "int",
+        "ops": [
+          "eq",
+          "ne",
+          "gt",
+          "gte",
+          "lt",
+          "lte",
+          "in",
+          "nin",
+          "null",
+          "notnull"
+        ],
+        "defaultOp": "eq",
+        "sortable": true,
+        "selectable": true
+      },
+      {
+        "name": "score",
+        "type": "float",
+        "ops": [
+          "eq",
+          "ne",
+          "gt",
+          "gte",
+          "lt",
+          "lte",
+          "in",
+          "nin"
+        ],
+        "defaultOp": "eq",
+        "sortable": true,
+        "selectable": true
+      },
+      {
+        "name": "active",
+        "type": "bool",
+        "ops": [
+          "eq",
+          "ne"
+        ],
+        "defaultOp": "eq",
+        "sortable": false,
+        "selectable": true
+      },
+      {
+        "name": "created",
+        "type": "time",
+        "ops": [
+          "eq",
+          "ne",
+          "gt",
+          "gte",
+          "lt",
+          "lte",
+          "in",
+          "nin",
+          "null",
+          "notnull"
+        ],
+        "defaultOp": "eq",
+        "sortable": true,
+        "selectable": true
+      },
+      {
+        "name": "role",
+        "type": "string",
+        "ops": [
+          "eq",
+          "ne",
+          "in",
+          "nin"
+        ],
+        "defaultOp": "eq",
+        "sortable": false,
+        "selectable": true,
+        "values": [
+          "admin",
+          "member",
+          "guest"
+        ]
+      },
+      {
+        "name": "author.name",
+        "type": "string",
+        "ops": [
+          "eq",
+          "ne",
+          "in",
+          "nin",
+          "contains",
+          "icontains",
+          "prefix",
+          "suffix"
+        ],
+        "defaultOp": "eq",
+        "sortable": false,
+        "selectable": true
+      }
+    ]
+  },
+  "cases": [
+    {
+      "raw": ""
+    },
+    {
+      "raw": "name=jo",
+      "canonical": "name=jo"
+    },
+    {
+      "raw": "name[eq]=jo",
+      "canonical": "name=jo"
+    },
+    {
+      "raw": "name[ne]=jo",
+      "canonical": "name[ne]=jo"
+    },
+    {
+      "raw": "name=a,b,c",
+      "canonical": "name[in]=a,b,c"
+    },
+    {
+      "raw": "name[ne]=a,b",
+      "canonical": "name[nin]=a,b"
+    },
+    {
+      "raw": "name[in]=x",
+      "canonical": "name[in]=x"
+    },
+    {
+      "raw": "name[contains]=a,b",
+      "canonical": "name[contains]=a|name[contains]=b"
+    },
+    {
+      "raw": "name[nlike]=a%25,b_",
+      "canonical": "!urlq: name: operator not allowed: nlike at offset 0"
+    },
+    {
+      "raw": "title=go",
+      "canonical": "title[icontains]=go"
+    },
+    {
+      "raw": "title[eq]=go",
+      "canonical": "title[eq]=go"
+    },
+    {
+      "raw": "title=go,rust",
+      "canonical": "title[icontains]=go|title[icontains]=rust"
+    },
+    {
+      "raw": "title[ilike]=%25go!_%25",
+      "canonical": "title[ilike]=%25go!_%25"
+    },
+    {
+      "raw": "age[gte]=18\u0026age[lt]=65",
+      "canonical": "age[gte]=18\u0026age[lt]=65"
+    },
+    {
+      "raw": "age[null]",
+      "canonical": "age[null]"
+    },
+    {
+      "raw": "age[notnull]\u0026name=x",
+      "canonical": "age[notnull]\u0026name=x"
+    },
+    {
+      "raw": "age=1,2,3",
+      "canonical": "age[in]=1,2,3"
+    },
+    {
+      "raw": "score[gt]=2.5",
+      "canonical": "score[gt]=2.5"
+    },
+    {
+      "raw": "score[lte]=-0.25",
+      "canonical": "score[lte]=-0.25"
+    },
+    {
+      "raw": "active=true",
+      "canonical": "active=true"
+    },
+    {
+      "raw": "active=0",
+      "canonical": "active=false"
+    },
+    {
+      "raw": "active[ne]=T",
+      "canonical": "active[ne]=true"
+    },
+    {
+      "raw": "created[gte]=2026-01-31",
+      "canonical": "created[gte]=2026-01-31T00:00:00Z"
+    },
+    {
+      "raw": "created[lt]=2026-03-01T10:20:30Z",
+      "canonical": "created[lt]=2026-03-01T10:20:30Z"
+    },
+    {
+      "raw": "created[gt]=2026-03-01T10:20:30.5Z",
+      "canonical": "created[gt]=2026-03-01T10:20:30.5Z"
+    },
+    {
+      "raw": "role=admin,member",
+      "canonical": "role[in]=admin,member"
+    },
+    {
+      "raw": "author.name[prefix]=An",
+      "canonical": "author.name[prefix]=An"
+    },
+    {
+      "raw": "name=a|b",
+      "canonical": "name=a|name=b"
+    },
+    {
+      "raw": "name=a|name=b",
+      "canonical": "name=a|name=b"
+    },
+    {
+      "raw": "name=a|age=3",
+      "canonical": "name=a|age=3"
+    },
+    {
+      "raw": "name=a|b\u0026age=3",
+      "canonical": "name=a|name=b\u0026age=3"
+    },
+    {
+      "raw": "(name=a\u0026age=1)|(name=b\u0026age=2)",
+      "canonical": "(name=a\u0026age=1)|(name=b\u0026age=2)"
+    },
+    {
+      "raw": "(name=a|name=b)\u0026(age=1|age=2)",
+      "canonical": "name=a|name=b\u0026age=1|age=2"
+    },
+    {
+      "raw": "((name=a\u0026age=1)|role=guest)\u0026active=true",
+      "canonical": "(name=a\u0026age=1)|role=guest\u0026active=true"
+    },
+    {
+      "raw": "(name=a\u0026(age=1|age=2|score[gt]=1))|title=x",
+      "canonical": "(name=a\u0026age=1|age=2|score[gt]=1)|title[icontains]=x"
+    },
+    {
+      "raw": "name=a%26b%2Cc%7Cd%28e%29",
+      "canonical": "name=a%26b%2Cc%7Cd%28e%29"
+    },
+    {
+      "raw": "name=hello+world",
+      "canonical": "name=hello+world"
+    },
+    {
+      "raw": "name=%C3%A6%C3%B8%C3%A5",
+      "canonical": "name=%C3%A6%C3%B8%C3%A5"
+    },
+    {
+      "raw": "name=it's",
+      "canonical": "name=it's"
+    },
+    {
+      "raw": "name=a:b@c/d;e*f$g!h~i",
+      "canonical": "name=a:b@c/d;e*f$g!h~i"
+    },
+    {
+      "raw": "sort=-age,name",
+      "canonical": "sort=-age,name"
+    },
+    {
+      "raw": "sort=+name",
+      "canonical": "sort=name"
+    },
+    {
+      "raw": "limit=10\u0026offset=30",
+      "canonical": "limit=10\u0026offset=30"
+    },
+    {
+      "raw": "fields=name,age",
+      "canonical": "fields=name,age"
+    },
+    {
+      "raw": "name=x\u0026sort=-created\u0026fields=name\u0026limit=5\u0026offset=5",
+      "canonical": "name=x\u0026sort=-created\u0026fields=name\u0026limit=5\u0026offset=5"
+    },
+    {
+      "raw": "\u0026\u0026name=x\u0026\u0026",
+      "canonical": "name=x"
+    },
+    {
+      "raw": "name=(",
+      "canonical": "name=%28"
+    },
+    {
+      "raw": "(name=a",
+      "syntax": true
+    },
+    {
+      "raw": "name[eq=a",
+      "syntax": true
+    },
+    {
+      "raw": "name=a)",
+      "canonical": "name=a%29"
+    },
+    {
+      "raw": "=a",
+      "syntax": true
+    },
+    {
+      "raw": "name",
+      "syntax": true
+    },
+    {
+      "raw": "age[null]=1",
+      "canonical": "!urlq: age: invalid value: null takes no value at offset 10"
+    },
+    {
+      "raw": "sort=name\u0026sort=age",
+      "syntax": true
+    },
+    {
+      "raw": "name=%zz",
+      "canonical": "!urlq: name: invalid value: bad escape at offset 5"
+    },
+    {
+      "raw": "(name=a\u0026sort=age)",
+      "syntax": true
+    }
+  ]
+}

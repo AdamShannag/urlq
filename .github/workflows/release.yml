@@ -1,0 +1,138 @@
+name: Release
+
+# Runs when scripts/release.sh's tags are pushed. Only the core's v* tag
+# triggers it; the adapter tags (adapters/urlqgoqu/v1.2.3) ride along.
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+*"]
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  GOWORK: "off"
+
+jobs:
+  verify:
+    name: Verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: js/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Adapters require this version of the core
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          for m in adapters/*/; do
+            got=$(cd "$m" && go list -m -f '{{.Version}}' github.com/AdamShannag/urlq)
+            if [ "$got" != "$TAG" ]; then
+              echo "::error file=${m}go.mod::requires github.com/AdamShannag/urlq $got, want $TAG"
+              exit 1
+            fi
+          done
+      - name: npm packages carry this version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          for p in js/packages/*/package.json; do
+            got=$(node -p "require('./$p').version")
+            if [ "v$got" != "$TAG" ]; then
+              echo "::error file=$p::version $got, want ${TAG#v}"
+              exit 1
+            fi
+          done
+      - run: make test
+      - run: make js
+
+  github:
+    name: GitHub release
+    needs: [verify]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      # The adapter tags share this commit, so name both ends of the changelog
+      # instead of letting GoReleaser guess among them.
+      - name: Find the previous release
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          prev=$(git tag --list 'v[0-9]*' --sort=-version:refname --merged "$TAG^" | head -1)
+          echo "GORELEASER_CURRENT_TAG=$TAG" >> "$GITHUB_ENV"
+          if [ -n "$prev" ]; then echo "GORELEASER_PREVIOUS_TAG=$prev" >> "$GITHUB_ENV"; fi
+      - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+        with:
+          distribution: goreleaser
+          version: "~> v2"
+          args: release --clean
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Ask the Go module proxy to fetch every module
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          for m in "" /adapters/urlqgoqu /adapters/urlqbob /adapters/urlqjet /adapters/urlqhuma; do
+            GOPROXY=https://proxy.golang.org go list -m "github.com/AdamShannag/urlq$m@$TAG"
+          done
+
+  npm:
+    name: npm publish
+    needs: [verify]
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: js
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: js/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Publish with provenance
+        env:
+          TAG: ${{ github.ref_name }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NPM_CONFIG_PROVENANCE: "true"
+        run: |
+          case $TAG in
+            *-*) dist=next ;;
+            *) dist=latest ;;
+          esac
+          pnpm -r --filter './packages/*' publish --access public --no-git-checks --tag "$dist"

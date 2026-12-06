@@ -1,0 +1,11 @@
+**/node_modules
+**/dist
+**/build
+**/.svelte-kit
+**/.vitest
+**/*.tsbuildinfo
+.git
+.github
+.idea
+.vscode
+.junie
