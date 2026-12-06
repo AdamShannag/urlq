@@ -477,8 +477,11 @@ type. Run `make bench` to see your numbers.
 
 ## Contributing
 
-Bug reports and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md)
-covers the development setup, the checks CI runs and how releases are made.
+Report bugs and request features in
+[GitHub issues](https://github.com/AdamShannag/urlq/issues); report security
+problems privately as described in [SECURITY.md](SECURITY.md). Pull requests
+are welcome: [CONTRIBUTING.md](CONTRIBUTING.md) covers the development setup,
+the checks a pull request must pass, and how releases are made.
 
 ## License
 

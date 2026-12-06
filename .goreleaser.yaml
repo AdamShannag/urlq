@@ -10,6 +10,7 @@ builds:
 changelog:
   use: github
   sort: asc
+  format: "{{ .Message }} ({{ with .AuthorUsername }}@{{ . }}{{ else }}{{ .AuthorName }}{{ end }})"
   groups:
     - title: Features
       regexp: '^.*?feat(\(.+\))??!?:.+$'
