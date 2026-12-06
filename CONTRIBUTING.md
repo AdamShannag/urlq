@@ -40,6 +40,9 @@ CI fails if the committed file differs from what the Go code writes.
 
 ## Pull requests
 
+`main` only takes pull requests, and the Lint and Test jobs must pass before
+one can merge. No approval is needed, so maintainers merge their own.
+
 - Keep each PR to one change, with tests.
 - Commit messages follow [Conventional Commits](https://www.conventionalcommits.org)
   (`feat:`, `fix:`, `perf:`, `docs:`, `chore:`): the release notes are grouped
@@ -56,18 +59,23 @@ CI fails if the committed file differs from what the Go code writes.
 
 ## Releases
 
-Every Go module and npm package is released together, at one version:
+Every Go module and npm package is released together, at one version, in two
+steps:
 
 ```sh
-scripts/release.sh v0.2.0
+scripts/release.sh v0.2.0       # opens the release pull request
+scripts/release.sh tag v0.2.0   # after it is merged: tags main
 ```
 
-The script points every adapter at the new core version, sets the version of
-every npm package, runs the lint, tests and JS builds, commits, and tags the
-core (`v0.2.0`) and each adapter (`adapters/urlqgoqu/v0.2.0`, ...). It pushes
-nothing and prints the push command.
+The first step points every adapter at the new core version, sets the version
+of every npm package, runs the lint, tests and JS builds, and opens a pull
+request from a `release/v0.2.0` branch. Once it's merged, the second step
+checks that `main` has the new versions, tags the core (`v0.2.0`) and each
+adapter (`adapters/urlqgoqu/v0.2.0`, ...) at that commit, and prints the push
+commands. GitHub ignores pushes of more than three tags at once, so the `v*`
+tag is pushed on its own, last.
 
-Pushing the tags starts the Release workflow. It checks the versions line up,
+Pushing the `v*` tag starts the Release workflow. It checks the versions line up,
 runs the tests again, creates the GitHub release with GoReleaser, asks the Go
 module proxy to fetch every module, and publishes the npm packages with
 provenance. A tag with a suffix (`v0.2.0-rc.1`) is marked as a prerelease and
