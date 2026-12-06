@@ -85,8 +85,9 @@ func (o Op) Negated() bool {
 	switch o {
 	case Ne, NotIn, NotLike, NotILike, NotNull:
 		return true
+	default:
+		return false
 	}
-	return false
 }
 
 func (o Op) takesList() bool { return o == In || o == NotIn }

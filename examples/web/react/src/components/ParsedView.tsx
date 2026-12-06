@@ -71,7 +71,7 @@ export function ParsedView({ query, canonical, server }: { query: Query; canonic
             <dd className="font-mono break-words">{query.fields?.join(', ') ?? <span className="text-faint">server default</span>}</dd>
             <dt className="text-muted-foreground">Page</dt>
             <dd className="font-mono tabular-nums">
-              limit {query.limit ?? <span className="text-faint">default</span>}, offset {query.offset ?? 0}
+              limit {query.limit ?? <span className="text-faint">default</span>}, {query.cursor ? 'after a cursor' : `offset ${query.offset ?? 0}`}
             </dd>
           </dl>
         </div>

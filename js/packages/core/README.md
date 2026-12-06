@@ -119,6 +119,10 @@ store.update({ filter }, { replace: true })              // replaces it, for typ
 store.set((q) => ({ ...q, offset: (q.offset ?? 0) + 20 }))
 ```
 
+When the server uses `urlq.WithCursor`, its schema carries a `cursor` key and
+`store.update({ cursor: page.next })` moves to the next page. The cursor is
+opaque: pass along the one the server returns.
+
 `update` goes back to the first page when the filter, sort or page size
 changes. `defaultStore()` returns one shared store for the page, which is
 what the framework packages use when you don't pass one. For tests or

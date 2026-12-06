@@ -30,7 +30,7 @@
 					{:else}
 						<p class="text-muted-foreground text-[13px] tabular-nums">
 							<span class="text-foreground"
-								>{pg.urlq.query.filter ? `${formatCount(pg.result.total)} posts match` : `All ${formatCount(pg.result.total)} posts`}</span
+								>{pg.urlq.query.cursor ? `${formatCount(pg.result.total)} posts from the cursor on` : pg.urlq.query.filter ? `${formatCount(pg.result.total)} posts match` : `All ${formatCount(pg.result.total)} posts`}</span
 							>
 							· page and count in {pg.result.ms} ms through <span class="text-foreground font-mono">{pg.result.adapter}</span>
 						</p>

@@ -71,6 +71,12 @@ func (s *Schema) Encode(q *Query) string {
 		b.WriteByte('=')
 		b.WriteString(strconv.Itoa(q.Offset))
 	}
+	if len(q.After) > 0 && s.keys.Cursor != "" {
+		sep()
+		b.WriteString(s.keys.Cursor)
+		b.WriteByte('=')
+		b.WriteString(q.Cursor(q.After...))
+	}
 	return b.String()
 }
 

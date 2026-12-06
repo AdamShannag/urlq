@@ -184,8 +184,9 @@ func (c *Columns) operand(r urlq.Ref, v any) (Expression, error) {
 		return postgres.RawFloat(r.Expr), nil
 	case reflect.Bool:
 		return postgres.RawBool(r.Expr), nil
+	default:
+		return postgres.Raw(r.Expr), nil
 	}
-	return postgres.Raw(r.Expr), nil
 }
 
 func (c *Columns) sortKey(r urlq.Ref) (Expression, error) {
@@ -239,6 +240,7 @@ func (b builder) Cond(c *urlq.Cond) (BoolExpression, error) {
 		return col.IS_NULL(), nil
 	case urlq.NotNull:
 		return col.IS_NOT_NULL(), nil
+	default:
 	}
 
 	d := b.c.d
@@ -330,6 +332,7 @@ func compare[E equal[E], V any](col E, c *urlq.Cond, literal func(V) E, conv fun
 		return col.EQ(rhs), nil
 	case urlq.Ne:
 		return col.NOT_EQ(rhs), nil
+	default:
 	}
 	if o, ok := any(col).(ordered[E]); ok {
 		switch c.Op {
@@ -341,6 +344,7 @@ func compare[E equal[E], V any](col E, c *urlq.Cond, literal func(V) E, conv fun
 			return o.LT(rhs), nil
 		case urlq.Lte:
 			return o.LT_EQ(rhs), nil
+		default:
 		}
 	}
 	return nil, fmt.Errorf("urlqjet: %s is not supported on %s", c.Op, c.Name())

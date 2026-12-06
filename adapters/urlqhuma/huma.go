@@ -143,10 +143,19 @@ func Params(s *urlq.Schema) []*huma.Param {
 	if maxOffset > 0 {
 		offset.Maximum = new(float64(maxOffset))
 	}
-	return append(params,
+	params = append(params,
 		&huma.Param{Name: keys.Limit, In: "query", Description: "Page size.", Schema: limit},
 		&huma.Param{Name: keys.Offset, In: "query", Description: "Rows to skip.", Schema: offset},
 	)
+	if keys.Cursor != "" {
+		params = append(params, &huma.Param{
+			Name:        keys.Cursor,
+			In:          "query",
+			Description: "Opaque cursor from the previous page; the page starts after it.",
+			Schema:      &huma.Schema{Type: huma.TypeString},
+		})
+	}
+	return params
 }
 
 func describe(f urlq.FieldInfo) string {
@@ -171,6 +180,7 @@ func schemaFor(t reflect.Type) *huma.Schema {
 		return &huma.Schema{Type: huma.TypeInteger}
 	case reflect.Float32, reflect.Float64:
 		return &huma.Schema{Type: huma.TypeNumber}
+	default:
+		return &huma.Schema{Type: huma.TypeString}
 	}
-	return &huma.Schema{Type: huma.TypeString}
 }

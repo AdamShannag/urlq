@@ -78,6 +78,8 @@
 	const first = $derived(Math.min(pagination.pageIndex * pagination.pageSize + 1, total));
 	const last = $derived(Math.min((pagination.pageIndex + 1) * pagination.pageSize, total));
 	const visible = $derived(table.getVisibleLeafColumns());
+	const cursor = $derived(pg.urlq.query.cursor);
+	const nextCursor = () => pg.store.update({ cursor: result?.next, offset: undefined });
 	const dim = $derived((pg.loading && !!result) || !!pg.error);
 	const cellBase = 'first:pl-4 last:pr-4 sm:first:pl-6 sm:last:pr-6';
 </script>
@@ -87,6 +89,8 @@
 		<p class="text-muted-foreground text-[13px] tabular-nums">
 			{#if !result}
 				Loading posts…
+			{:else if total && cursor}
+				<span class="text-foreground">{formatCount(result.rows.length)}</span> posts after the cursor, {formatCount(total)} from here
 			{:else if total}
 				<span class="text-foreground">{formatCount(first)}–{formatCount(last)}</span> of {formatCount(total)} posts
 			{:else}
@@ -227,21 +231,34 @@
 			</Select.Root>
 		</div>
 		<div class="flex items-center gap-1">
-			<span class="text-muted-foreground mr-2 text-[13px] tabular-nums">
-				Page {formatCount(pagination.pageIndex + 1)} of {formatCount(Math.max(table.getPageCount(), 1))}
-			</span>
-			<Button variant="outline" size="icon-sm" disabled={!table.getCanPreviousPage()} onclick={() => table.firstPage()} aria-label="First page">
-				<ChevronsLeftIcon />
-			</Button>
-			<Button variant="outline" size="icon-sm" disabled={!table.getCanPreviousPage()} onclick={() => table.previousPage()} aria-label="Previous page">
-				<ChevronLeftIcon />
-			</Button>
-			<Button variant="outline" size="icon-sm" disabled={!table.getCanNextPage()} onclick={() => table.nextPage()} aria-label="Next page">
-				<ChevronRightIcon />
-			</Button>
-			<Button variant="outline" size="icon-sm" disabled={!table.getCanNextPage()} onclick={() => table.lastPage()} aria-label="Last page">
-				<ChevronsRightIcon />
-			</Button>
+			{#if cursor}
+				<span class="text-muted-foreground mr-2 text-[13px]">Keyset page</span>
+				<Button variant="outline" size="icon-sm" onclick={() => pg.store.update({ cursor: undefined })} aria-label="First page">
+					<ChevronsLeftIcon />
+				</Button>
+				<Button variant="outline" size="icon-sm" disabled={!result?.next} onclick={nextCursor} aria-label="Next page">
+					<ChevronRightIcon />
+				</Button>
+			{:else}
+				<Button variant="ghost" size="sm" class="mr-1" disabled={!result?.next} onclick={nextCursor} title="Next page with a keyset cursor instead of an offset">
+					Cursor <ChevronRightIcon data-icon="inline-end" />
+				</Button>
+				<span class="text-muted-foreground mr-2 text-[13px] tabular-nums">
+					Page {formatCount(pagination.pageIndex + 1)} of {formatCount(Math.max(table.getPageCount(), 1))}
+				</span>
+				<Button variant="outline" size="icon-sm" disabled={!table.getCanPreviousPage()} onclick={() => table.firstPage()} aria-label="First page">
+					<ChevronsLeftIcon />
+				</Button>
+				<Button variant="outline" size="icon-sm" disabled={!table.getCanPreviousPage()} onclick={() => table.previousPage()} aria-label="Previous page">
+					<ChevronLeftIcon />
+				</Button>
+				<Button variant="outline" size="icon-sm" disabled={!table.getCanNextPage()} onclick={() => table.nextPage()} aria-label="Next page">
+					<ChevronRightIcon />
+				</Button>
+				<Button variant="outline" size="icon-sm" disabled={!table.getCanNextPage()} onclick={() => table.lastPage()} aria-label="Last page">
+					<ChevronsRightIcon />
+				</Button>
+			{/if}
 		</div>
 	</div>
 </div>

@@ -4,7 +4,8 @@
       "sort": "sort",
       "limit": "limit",
       "offset": "offset",
-      "fields": "fields"
+      "fields": "fields",
+      "cursor": "cursor"
     },
     "fields": [
       {
@@ -371,6 +372,22 @@
     {
       "raw": "(name=a\u0026sort=age)",
       "syntax": true
+    },
+    {
+      "raw": "sort=-created,name\u0026limit=5\u0026cursor=WyIxNXFtczNnIiwidDIwMjYtMDMtMDFUMTA6MjA6MzBaIiwic2pvIiwiaTQyIl0",
+      "canonical": "sort=-created,name\u0026limit=5\u0026cursor=WyIxNXFtczNnIiwidDIwMjYtMDMtMDFUMTA6MjA6MzBaIiwic2pvIiwiaTQyIl0"
+    },
+    {
+      "raw": "name=x\u0026cursor=WyIxNXFtczNnIiwidDIwMjYtMDMtMDFUMTA6MjA6MzBaIiwic2pvIiwiaTQyIl0\u0026sort=-created,name",
+      "canonical": "name=x\u0026sort=-created,name\u0026cursor=WyIxNXFtczNnIiwidDIwMjYtMDMtMDFUMTA6MjA6MzBaIiwic2pvIiwiaTQyIl0"
+    },
+    {
+      "raw": "cursor=WyIxNXFtczNnIiwidDIwMjYtMDMtMDFUMTA6MjA6MzBaIiwic2pvIiwiaTQyIl0",
+      "canonical": "!urlq: cursor: invalid value: was made for a different sort at offset 7"
+    },
+    {
+      "raw": "cursor=WyIxNXFtczNnIiwidDIwMjYtMDMtMDFUMTA6MjA6MzBaIiwic2pvIiwiaTQyIl0\u0026offset=5\u0026sort=-created,name",
+      "canonical": "!urlq: cursor: invalid value: cannot be combined with offset at offset 7"
     }
   ]
 }

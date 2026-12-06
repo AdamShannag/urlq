@@ -155,7 +155,7 @@ export function pretty(sql: string): string {
 
 export type QueryTokenKind = 'field' | 'reserved' | 'op' | 'value' | 'punct'
 
-const reservedKeys = new Set(['sort', 'fields', 'limit', 'offset'])
+const reservedKeys = new Set(['sort', 'fields', 'limit', 'offset', 'cursor'])
 
 /** Splits a query string into tokens for syntax colouring. It never fails: the parser reports errors. */
 export function lexQuery(src: string): { text: string; kind: QueryTokenKind }[] {

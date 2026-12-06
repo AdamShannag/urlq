@@ -18,7 +18,7 @@ import (
 	litesm "github.com/stephenafamo/bob/dialect/sqlite/sm"
 
 	"github.com/AdamShannag/urlq"
-	urlqbob "github.com/AdamShannag/urlq/adapters/urlqbob"
+	"github.com/AdamShannag/urlq/adapters/urlqbob"
 )
 
 var users = urlq.NewSchema(

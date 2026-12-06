@@ -10,7 +10,7 @@ import (
 	"github.com/danielgtaylor/huma/v2/humatest"
 
 	"github.com/AdamShannag/urlq"
-	urlqhuma "github.com/AdamShannag/urlq/adapters/urlqhuma"
+	"github.com/AdamShannag/urlq/adapters/urlqhuma"
 )
 
 var users = urlq.NewSchema(
@@ -20,6 +20,8 @@ var users = urlq.NewSchema(
 	urlq.Bool("active").Hidden(),
 	urlq.WithLimit(20, 100),
 	urlq.WithMaxOffset(1000),
+	urlq.WithTieBreak("id"),
+	urlq.WithCursor(),
 )
 
 type userSchema struct{}
@@ -96,6 +98,7 @@ func TestParams(t *testing.T) {
 	for name, typ := range map[string]string{
 		"name": "string", "age": "integer", "created": "string", "active": "boolean",
 		"sort": "string", "fields": "string", "limit": "integer", "offset": "integer",
+		"cursor": "string",
 	} {
 		p := byName[name]
 		if p == nil {

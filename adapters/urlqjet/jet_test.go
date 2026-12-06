@@ -199,7 +199,7 @@ var exprSchema = urlq.NewSchema(
 
 var (
 	orderTotal = IntegerColumn("total")
-	Orders     = NewTable("public", "orders", "", orderTotal)
+	_          = NewTable("public", "orders", "", orderTotal)
 )
 
 func ExampleColumns_Apply_expressions() {

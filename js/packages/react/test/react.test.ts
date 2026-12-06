@@ -2,7 +2,7 @@
 import { memoryLocation, QueryStore, where } from '@adamshannag/urlq'
 import { act, renderHook } from '@testing-library/react'
 import { expect, test } from 'vitest'
-import { useUrlq } from '../src/index.ts'
+import { useUrlq } from '../src'
 
 test('renders the query and re-renders on changes', () => {
   const store = new QueryStore({ location: memoryLocation('title=go') })

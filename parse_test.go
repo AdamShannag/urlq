@@ -295,6 +295,19 @@ func TestPattern(t *testing.T) {
 			t.Errorf("Pattern(%s, %q) = %q, want %q", tt.op, tt.in, got, tt.want)
 		}
 	}
+	if got := urlq.Pattern(urlq.Prefix, "_"); got != string(urlq.LikeEscape)+"_%" {
+		t.Errorf("Pattern does not escape with LikeEscape: %q", got)
+	}
+}
+
+func TestMaxValues(t *testing.T) {
+	s := urlq.NewSchema(urlq.Int("id"), urlq.WithMaxValues(2))
+	if _, err := s.Parse("id=1,2"); err != nil {
+		t.Errorf("two values: %v", err)
+	}
+	if _, err := s.Parse("id=1,2,3"); !errors.Is(err, urlq.ErrLimit) {
+		t.Errorf("three values: %v, want ErrLimit", err)
+	}
 }
 
 func TestParseOp(t *testing.T) {

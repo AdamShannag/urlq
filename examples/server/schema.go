@@ -40,6 +40,7 @@ var schema = urlq.NewSchema(
 	urlq.WithDefaultSort("-created"),
 	urlq.WithTieBreak("-p.id"),
 	urlq.WithAlwaysSelect("p.id"),
+	urlq.WithCursor(),
 )
 
 var defaultSelect = func() []urlq.Ref {

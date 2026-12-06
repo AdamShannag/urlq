@@ -1,11 +1,12 @@
 import type { Schema } from '@adamshannag/urlq'
-import { PGlite } from '@electric-sql/pglite'
+import { PGlite, types } from '@electric-sql/pglite'
 import seed from '../../../db/init.sql?raw'
 import { ApiError, type Adapter, type PostsResponse } from './api.ts'
 
 interface Engine {
   schema(): string
   prepare(adapter: string, rawQuery: string): string
+  next(rawQuery: string, rowCount: number, lastRow: string): string
 }
 
 interface Prepared extends PostsResponse {
@@ -57,8 +58,13 @@ export async function schema(base: string, signal?: AbortSignal): Promise<Schema
   return JSON.parse(e.schema())
 }
 
+// Timestamps stay strings with microseconds: a Date would round them to
+// milliseconds, and a cursor made from one would point between rows.
+const keepTimestamps = { [types.TIMESTAMPTZ]: (v: string) => v.replace(' ', 'T').replace(/\+00$/, 'Z') }
+
 export async function posts(base: string, adapter: Adapter, search: string, signal?: AbortSignal): Promise<PostsResponse> {
-  const out = JSON.parse((await loadEngine(base)).prepare(adapter, search))
+  const e = await loadEngine(base)
+  const out = JSON.parse(e.prepare(adapter, search))
   if (out.error) throw new ApiError(out.error)
   const { columns, ...resp } = out.ok as Prepared
 
@@ -67,12 +73,13 @@ export async function posts(base: string, adapter: Adapter, search: string, sign
   const start = performance.now()
   try {
     const [page, count] = await Promise.all([
-      db.query<unknown[]>(resp.page.sql, resp.page.args, { rowMode: 'array' }),
+      db.query<unknown[]>(resp.page.sql, resp.page.args, { rowMode: 'array', parsers: keepTimestamps }),
       db.query<[number]>(resp.count.sql, resp.count.args, { rowMode: 'array' }),
     ])
-    resp.rows = page.rows.map((row) =>
-      Object.fromEntries(columns.map((name, i) => [name, row[i] instanceof Date ? row[i].toISOString() : row[i]])),
-    )
+    const rows = page.rows.map((row) => Object.fromEntries(columns.map((name, i) => [name, row[i]])))
+    const last = rows.at(-1)
+    if (last) resp.next = e.next(search, rows.length, JSON.stringify(last)) || undefined
+    resp.rows = rows.map((row) => Object.fromEntries(Object.entries(row).filter(([k]) => !k.startsWith('_sort'))))
     resp.total = Number(count.rows[0]?.[0] ?? 0)
   } catch (err) {
     throw new ApiError({ kind: 'internal', message: err instanceof Error ? err.message : String(err), pos: 0 })

@@ -1,6 +1,6 @@
 import { memoryLocation, QueryStore } from '@adamshannag/urlq'
 import { expect, test } from 'vitest'
-import { Urlq } from '../src/index.ts'
+import { Urlq } from '../src'
 
 test('reads and writes through the store', () => {
   const location = memoryLocation('title=go')

@@ -62,7 +62,7 @@ func (d *database) ids(ctx context.Context, o orm, q *urlq.Query) ([]int64, stri
 		return nil, query, err
 	}
 	defer func() { _ = rows.Close() }()
-	ids := []int64{}
+	var ids []int64
 	for rows.Next() {
 		var id int64
 		if err := rows.Scan(&id); err != nil {

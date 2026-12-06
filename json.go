@@ -35,6 +35,7 @@ func (s *Schema) MarshalJSON() ([]byte, error) {
 		Limit  string `json:"limit"`
 		Offset string `json:"offset"`
 		Fields string `json:"fields"`
+		Cursor string `json:"cursor,omitempty"`
 	}
 	out := struct {
 		Keys      keys    `json:"keys"`
@@ -79,6 +80,7 @@ func typeName(t reflect.Type) string {
 		return "float"
 	case reflect.Bool:
 		return "bool"
+	default:
+		return "string"
 	}
-	return "string"
 }

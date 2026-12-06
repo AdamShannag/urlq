@@ -114,6 +114,7 @@ func (builder) Cond(c *urlq.Cond) (exp.Expression, error) {
 		return col.IsNull(), nil
 	case urlq.NotNull:
 		return col.IsNotNull(), nil
+	default:
 	}
 
 	if c.Op.IsMatch() {
@@ -141,8 +142,9 @@ func (builder) Cond(c *urlq.Cond) (exp.Expression, error) {
 		return col.Lt(v), nil
 	case urlq.Lte:
 		return col.Lte(v), nil
+	default:
+		return nil, fmt.Errorf("urlqgoqu: unsupported operator %s", c.Op)
 	}
-	return nil, fmt.Errorf("urlqgoqu: unsupported operator %s", c.Op)
 }
 
 func likeSQL(op urlq.Op) string {

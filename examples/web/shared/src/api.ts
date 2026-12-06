@@ -20,6 +20,7 @@ export interface PostsResponse {
   count: Statement
   filter: ServerNode | null
   canonical: string
+  next?: string | undefined
   ms: number
 }
 

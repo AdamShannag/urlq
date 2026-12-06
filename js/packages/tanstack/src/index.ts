@@ -156,6 +156,7 @@ export function bindTable(store: QueryStore, options: Options = {}): BoundTable 
       const q = toQuery(next, options, rest)
       if (key !== 'columnFilters') q.filter = store.query.filter
       if (!options.columns) q.fields = store.query.fields
+      if (key === 'columnVisibility') q.cursor = store.query.cursor
       store.set(q, { replace: key === 'columnVisibility' })
     }
 
