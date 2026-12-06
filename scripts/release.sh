@@ -38,6 +38,10 @@ done
 for m in $adapters; do
 	(cd "$m" && go mod edit -require="github.com/AdamShannag/urlq@$version")
 done
+# These depend on the adapters, so they now need the new core version too.
+for m in integration examples/server; do
+	(cd "$m" && GOWORK=off go mod tidy)
+done
 for p in js/packages/*/; do
 	(cd "$p" && npm pkg set version="${version#v}")
 done
