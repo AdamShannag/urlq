@@ -6,7 +6,7 @@ import { ApiError, type Adapter, type PostsResponse } from './api.ts'
 interface Engine {
   schema(): string
   prepare(adapter: string, rawQuery: string): string
-  next(rawQuery: string, rowCount: number, lastRow: string): string
+  finish(adapter: string, rawQuery: string, rows: string): string
 }
 
 interface Prepared extends PostsResponse {
@@ -77,9 +77,10 @@ export async function posts(base: string, adapter: Adapter, search: string, sign
       db.query<[number]>(resp.count.sql, resp.count.args, { rowMode: 'array' }),
     ])
     const rows = page.rows.map((row) => Object.fromEntries(columns.map((name, i) => [name, row[i]])))
-    const last = rows.at(-1)
-    if (last) resp.next = e.next(search, rows.length, JSON.stringify(last)) || undefined
-    resp.rows = rows.map((row) => Object.fromEntries(Object.entries(row).filter(([k]) => !k.startsWith('_sort'))))
+    const done = JSON.parse(e.finish(adapter, search, JSON.stringify(rows)))
+    resp.rows = done.rows ?? []
+    resp.next = done.next || undefined
+    resp.prev = done.prev || undefined
     resp.total = Number(count.rows[0]?.[0] ?? 0)
   } catch (err) {
     throw new ApiError({ kind: 'internal', message: err instanceof Error ? err.message : String(err), pos: 0 })

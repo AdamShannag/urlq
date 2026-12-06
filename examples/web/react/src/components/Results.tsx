@@ -112,8 +112,7 @@ export function Results({ pg, schema }: { pg: Playground; schema: Schema }) {
           {result ? (
             total && cursor ? (
               <>
-                <span className="text-foreground">{formatCount(result.rows.length)}</span> posts after the cursor,{' '}
-                {formatCount(total)} from here
+                <span className="text-foreground">{formatCount(result.rows.length)}</span> posts on this keyset page
               </>
             ) : total ? (
               <>
@@ -274,6 +273,9 @@ export function Results({ pg, schema }: { pg: Playground; schema: Schema }) {
               <span className="mr-2 text-[13px] text-muted-foreground">Keyset page</span>
               <Button variant="outline" size="icon-sm" onClick={() => store.update({ cursor: undefined })} aria-label="First page">
                 <ChevronsLeftIcon />
+              </Button>
+              <Button variant="outline" size="icon-sm" disabled={!result?.prev} onClick={() => store.update({ cursor: result?.prev })} aria-label="Previous page">
+                <ChevronLeftIcon />
               </Button>
               <Button variant="outline" size="icon-sm" disabled={!result?.next} onClick={nextCursor} aria-label="Next page">
                 <ChevronRightIcon />

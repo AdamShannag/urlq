@@ -26,7 +26,7 @@
 				Results
 				{#if pg.loading}
 					<Spinner class="text-faint size-3" />
-				{:else if pg.result}
+				{:else if pg.result && !pg.urlq.query.cursor}
 					<span class="text-faint text-xs font-normal tabular-nums">{formatCount(pg.result.total)}</span>
 				{/if}
 			</Tabs.Trigger>

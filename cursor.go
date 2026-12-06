@@ -6,12 +6,14 @@ import (
 	"hash/fnv"
 	"reflect"
 	"strconv"
+	"strings"
 	"time"
 )
 
 const maxCursor = 4096
 
-// WithCursor enables keyset pagination through the cursor key. It needs
+// WithCursor enables keyset pagination through the cursor key, forward with
+// [Query.Cursor] and back with [Query.CursorBefore]. It needs
 // [WithTieBreak], and the sort columns must never be NULL.
 func WithCursor() Option {
 	return optionFunc(func(s *Schema) { s.cursor = true })
@@ -22,8 +24,44 @@ func WithCursor() Option {
 //
 //	next := q.Cursor(last.CreatedAt, last.ID)
 func (q *Query) Cursor(values ...any) string {
+	return encodeCursor(q.requestedSort(), false, values)
+}
+
+// CursorBefore returns the cursor for the page before the row with these
+// sort values, for a back button.
+//
+//	prev := q.CursorBefore(first.CreatedAt, first.ID)
+func (q *Query) CursorBefore(values ...any) string {
+	return encodeCursor(q.requestedSort(), true, values)
+}
+
+// requestedSort is the order the client asked for, which a backward cursor
+// reverses in q.Sort.
+func (q *Query) requestedSort() []Sort {
+	if !q.reversed {
+		return q.Sort
+	}
+	return reverse(q.Sort)
+}
+
+func reverse(sort []Sort) []Sort {
+	out := make([]Sort, len(sort))
+	for i, o := range sort {
+		o.Desc = !o.Desc
+		out[i] = o
+	}
+	return out
+}
+
+const beforeMark = "<"
+
+func encodeCursor(sort []Sort, before bool, values []any) string {
+	hash := sortHash(sort)
+	if before {
+		hash = beforeMark + hash
+	}
 	parts := make([]string, 0, len(values)+1)
-	parts = append(parts, sortHash(q.Sort))
+	parts = append(parts, hash)
 	for _, v := range values {
 		parts = append(parts, tagValue(v))
 	}
@@ -75,31 +113,32 @@ func tagValue(v any) string {
 	}
 }
 
-func (s *Schema) decodeCursor(raw string, sort []Sort, pos int) ([]any, error) {
+func (s *Schema) decodeCursor(raw string, sort []Sort, pos int) ([]any, bool, error) {
 	bad := func(msg string) error { return errorf(ErrValue, pos, s.keys.Cursor, "%s", msg) }
 	if len(raw) > maxCursor {
-		return nil, errorf(ErrLimit, pos, s.keys.Cursor, "longer than %d bytes", maxCursor)
+		return nil, false, errorf(ErrLimit, pos, s.keys.Cursor, "longer than %d bytes", maxCursor)
 	}
 	b, err := base64.RawURLEncoding.DecodeString(raw)
 	if err != nil {
-		return nil, bad("malformed")
+		return nil, false, bad("malformed")
 	}
 	var parts []string
 	if err := json.Unmarshal(b, &parts); err != nil || len(parts) == 0 {
-		return nil, bad("malformed")
+		return nil, false, bad("malformed")
 	}
-	if parts[0] != sortHash(sort) || len(parts)-1 != len(sort) {
-		return nil, bad("was made for a different sort")
+	hash, before := strings.CutPrefix(parts[0], beforeMark)
+	if hash != sortHash(sort) || len(parts)-1 != len(sort) {
+		return nil, false, bad("was made for a different sort")
 	}
 	values := make([]any, len(sort))
 	for i, o := range sort {
 		v, err := s.cursorValue(o.Ref, parts[i+1])
 		if err != nil {
-			return nil, bad(o.Name() + ": " + err.Error())
+			return nil, false, bad(o.Name() + ": " + err.Error())
 		}
 		values[i] = v
 	}
-	return values, nil
+	return values, before, nil
 }
 
 func (s *Schema) cursorValue(r Ref, part string) (any, error) {

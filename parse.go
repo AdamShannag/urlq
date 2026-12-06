@@ -90,9 +90,12 @@ func (p *parser) parse() (*Query, error) {
 		if q.Offset > 0 {
 			return nil, errorf(ErrValue, p.cursorAt, p.s.keys.Cursor, "cannot be combined with %s", p.s.keys.Offset)
 		}
-		after, err := p.s.decodeCursor(p.cursor, q.Sort, p.cursorAt)
+		after, before, err := p.s.decodeCursor(p.cursor, q.Sort, p.cursorAt)
 		if err != nil {
 			return nil, err
+		}
+		if before {
+			q.Sort, q.Before, q.reversed = reverse(q.Sort), true, true
 		}
 		q.After = after
 		q.And(keyset(q.Sort, after))

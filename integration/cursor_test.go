@@ -4,6 +4,8 @@ import (
 	"cmp"
 	"slices"
 	"testing"
+
+	"github.com/AdamShannag/urlq"
 )
 
 func TestCursorPages(t *testing.T) {
@@ -28,6 +30,8 @@ func TestCursorPages(t *testing.T) {
 							want := expect(q, d.nullsFirst)
 
 							var got []int64
+							var pages [][]int64
+							var lastQ *urlq.Query
 							raw := base + "&" + limit
 							for range len(posts) + 1 {
 								q, err := d.schema.Parse(raw)
@@ -39,19 +43,39 @@ func TestCursorPages(t *testing.T) {
 									t.Fatalf("%s: %v\n%s", o.name, err, query)
 								}
 								got = append(got, ids...)
+								if len(ids) > 0 {
+									pages = append(pages, ids)
+									lastQ = q
+								}
 								if len(ids) < q.Limit {
 									break
 								}
 								last := byID[ids[len(ids)-1]]
 								next := *q
-								next.After = make([]any, len(q.Sort))
-								for i, k := range q.Sort {
-									next.After[i] = postValue(cmp.Or(k.Field, "id"), last)
-								}
+								next.After = sortValues(q, last)
 								raw = d.schema.Encode(&next)
 							}
 							if !slices.Equal(got, want) {
 								t.Errorf("%s %s %s: got %v, want %v", o.name, base, limit, got, want)
+							}
+
+							q = lastQ
+							for i := len(pages) - 1; i > 0; i-- {
+								prev := *q
+								prev.After, prev.Before = sortValues(q, byID[pages[i][0]]), true
+								q, err = d.schema.Parse(d.schema.Encode(&prev))
+								if err != nil {
+									t.Fatal(err)
+								}
+								ids, query, err := d.ids(t.Context(), o, q)
+								if err != nil {
+									t.Fatalf("%s: %v\n%s", o.name, err, query)
+								}
+								slices.Reverse(ids)
+								if !slices.Equal(ids, pages[i-1]) {
+									t.Errorf("%s %s %s back to page %d: got %v, want %v", o.name, base, limit, i-1, ids, pages[i-1])
+									break
+								}
 							}
 						}
 					}
@@ -59,4 +83,12 @@ func TestCursorPages(t *testing.T) {
 			}
 		})
 	}
+}
+
+func sortValues(q *urlq.Query, p post) []any {
+	values := make([]any, len(q.Sort))
+	for i, k := range q.Sort {
+		values[i] = postValue(cmp.Or(k.Field, "id"), p)
+	}
+	return values
 }

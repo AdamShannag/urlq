@@ -420,13 +420,24 @@ next.After = []any{last.CreatedAt, last.ID}
 link := "/posts?" + posts.Encode(&next) // or token := q.Cursor(last.CreatedAt, last.ID)
 ```
 
-- Fetch `limit + 1` rows to know whether there is a next page, instead of
-  counting.
+For a back button, link to the page before the first row the same way, with
+`next.Before = true` or `q.CursorBefore(first.CreatedAt, first.ID)`. A
+request with such a cursor comes back with `q.Before` set and `q.Sort`
+reversed, so the database reads backward from the cursor; reverse the rows
+before showing them:
+
+```go
+if q.Before {
+	slices.Reverse(rows)
+}
+```
+
+- Fetch `limit + 1` rows to know whether there is another page, instead of
+  counting, so the last page links nowhere instead of to an empty page.
 - The cursor is tied to the sort. A request that changes the sort and keeps
   the cursor is rejected, as is one that sends both `cursor` and `offset`.
 - Sort only on columns that are never NULL: a NULL can't be compared, so the
   rows after it can't be reached.
-- Paging is forward only. For a back button, keep the cursors already visited.
 - `cursor` is only reserved once `WithCursor` is set, so existing fields named
   `cursor` keep working. Rename the key with `WithKeys(urlq.Keys{Cursor: "after"})`.
 
