@@ -5,6 +5,7 @@
 [![Go Reference](https://pkg.go.dev/badge/github.com/AdamShannag/urlq.svg)](https://pkg.go.dev/github.com/AdamShannag/urlq)
 [![npm](https://img.shields.io/npm/v/@adamshannag/urlq)](https://www.npmjs.com/package/@adamshannag/urlq)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/AdamShannag/urlq/badge)](https://scorecard.dev/viewer/?uri=github.com/AdamShannag/urlq)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17552/badge)](https://www.bestpractices.dev/projects/17552)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 Filtering, sorting and paging for REST APIs, from the query string to SQL.
