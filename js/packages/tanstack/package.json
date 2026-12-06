@@ -1,6 +1,6 @@
 {
   "name": "@adamshannag/urlq-tanstack",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Keep TanStack Table sorting, filters, paging and column visibility in a urlq query string.",
   "license": "MIT",
   "author": "Adam Shannag",
