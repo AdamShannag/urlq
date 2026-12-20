@@ -6,9 +6,7 @@ toolchain go1.27.4
 
 require (
 	github.com/AdamShannag/urlq v0.3.0
-	github.com/doug-martin/goqu/v9 v9.27.0
+	github.com/doug-martin/goqu/v9 v9.27.1
 )
-
-require github.com/go-sql-driver/mysql v1.11.0 // indirect
 
 replace github.com/AdamShannag/urlq => ../..
