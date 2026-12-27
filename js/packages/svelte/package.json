@@ -50,8 +50,8 @@
   },
   "devDependencies": {
     "@adamshannag/urlq": "workspace:^",
-    "@sveltejs/kit": "^3.5.0",
-    "svelte": "^5.60.2"
+    "@sveltejs/kit": "^3.5.3",
+    "svelte": "^5.62.0"
   },
   "peerDependenciesMeta": {
     "@sveltejs/kit": {
